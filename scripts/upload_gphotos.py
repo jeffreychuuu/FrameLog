@@ -4,6 +4,7 @@
 import argparse
 import json
 import os
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -156,11 +157,18 @@ def main():
             "simpleMediaItem": {"fileName": fp.name, "uploadToken": up_token},
         })
 
-    # 2. batchCreate media items (max 50 per call)
+    # 2. Ensure albums first, then batchCreate media items (passing first albumId directly)
+    cache = gp_cfg.get("albumIdCache") or {}
+    alb_map = ensure_albums(token, albums, cache) if albums else {}
+    first_album_id = alb_map[albums[0]]["id"] if albums else None
+
     created_ids = []
     for start in range(0, len(new_items), 50):
         chunk = new_items[start : start + 50]
-        res = api_json("POST", f"{API_BASE}/mediaItems:batchCreate", token, {"newMediaItems": chunk})
+        payload = {"newMediaItems": chunk}
+        if first_album_id:
+            payload["albumId"] = first_album_id
+        res = api_json("POST", f"{API_BASE}/mediaItems:batchCreate", token, payload)
         for r in res.get("newMediaItemResults", []):
             status = r.get("status", {})
             if status.get("code", 0) != 0 and status.get("message", "Success") != "Success":
@@ -170,19 +178,31 @@ def main():
                 created_ids.append(mi["id"])
 
     print(f"Created {len(created_ids)}/{len(files)} media items in Google Photos.")
+    if first_album_id:
+        print(f"Added {len(created_ids)} items to album '{albums[0]}' -> {alb_map[albums[0]].get('productUrl', first_album_id)}")
 
-    # 3. Attach to multiple app-created albums
-    if albums and created_ids:
-        cache = gp_cfg.get("albumIdCache") or {}
-        alb_map = ensure_albums(token, albums, cache)
-        for title, alb in alb_map.items():
+    # 3. Attach to remaining app-created albums (with retry for propagation delay)
+    if len(albums) > 1 and created_ids:
+        for title in albums[1:]:
+            alb = alb_map[title]
             alb_id = alb["id"]
             for start in range(0, len(created_ids), 50):
-                api_json("POST", f"{API_BASE}/albums/{alb_id}:batchAddMediaItems", token, {
-                    "mediaItemIds": created_ids[start : start + 50]
-                })
+                batch_ids = created_ids[start : start + 50]
+                for attempt, delay in enumerate([0, 2, 4, 8], start=1):
+                    if delay:
+                        time.sleep(delay)
+                    try:
+                        api_json("POST", f"{API_BASE}/albums/{alb_id}:batchAddMediaItems", token, {
+                            "mediaItemIds": batch_ids
+                        })
+                        break
+                    except RuntimeError as exc:
+                        if "400" in str(exc) and attempt < 4:
+                            continue
+                        raise
             print(f"Added {len(created_ids)} items to album '{title}' -> {alb.get('productUrl', alb_id)}")
 
+    if albums:
         gp_cfg["albumIdCache"] = cache
         cfg["googlePhotos"] = gp_cfg
         job_path.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
