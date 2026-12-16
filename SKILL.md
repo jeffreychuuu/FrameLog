@@ -33,7 +33,7 @@ Batch-writes FilmTag-compatible **EXIF**, **XMP**, and **GPS** metadata to scann
    - **Timeline / Date Reference** (whether to match against a digital photo library/manifest; if any frames cannot be matched or inferred, ask the user for a fallback date before proceeding)
    - **Auto Lossless Rotation** (**default: yes** — detect sideways portrait frames and rotate losslessly via `jpegtran`)
    - **Output Mode** (**default: `FrameLog/` subfolder** keeping originals + FilmTag filename renaming, vs. `in_place`)
-   - **Google Photos Upload & Albums** (whether to upload automatically, exact target album name(s), and post-upload local cleanup: **default `delete`** after verified upload, or `none` / `subfolder` / `trash`)
+   - **Google Photos Upload, Albums & 10-Point Critique** (whether to upload automatically, exact target album name(s), whether to write the 10-point dual-track critique into Google Photos descriptions — **default: yes**, and post-upload local cleanup: **default `delete`** after verified upload, or `none` / `subfolder` / `trash`)
 3. Wait for the user's explicit confirmation of all items before running any processing scripts.
 
 ### 2. Visual Inspection & Roll Direction
