@@ -45,6 +45,21 @@ Filmtag-Skills/
    ```bash
    python3 scripts/apply_filmtag.py --job "/path/to/job.json"
    ```
+4. *(Optional)* Upload tagged photos to Google Photos and attach them to multiple albums:
+   ```bash
+   python3 scripts/upload_gphotos.py --job "/path/to/job.json"
+   ```
+
+## Google Photos Auto-Upload Setup
+
+1. Install Google Auth dependencies:
+   ```bash
+   pip install google-auth google-auth-oauthlib
+   ```
+2. In [Google Cloud Console](https://console.cloud.google.com/apis/library/photoslibrary.googleapis.com), enable **Photos Library API**, create a **Desktop app** OAuth 2.0 Client ID, and save the downloaded JSON to `~/.config/filmtag/client_secret.json`.
+3. In your job JSON, set `googlePhotos.enabled: true` and list one or more album titles under `googlePhotos.albums`.
+4. Run `python3 scripts/upload_gphotos.py --job "/path/to/job.json"`. On the first run, complete the browser OAuth consent; subsequent runs reuse `~/.config/filmtag/gphotos_token.json`.
+   > **Note:** Due to Google Photos Library API restrictions (since March 2025), the API can only add photos to albums created by the same OAuth app (not pre-existing manual or shared albums).
 
 ## Job Configuration (`templates/job.template.json`)
 

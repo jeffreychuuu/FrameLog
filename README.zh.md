@@ -46,6 +46,21 @@ Filmtag-Skills/
    ```bash
    python3 scripts/apply_filmtag.py --job "/path/to/job.json"
    ```
+4. *（可選）* 自動上傳已寫入標籤的照片至 Google Photos 並加入多個相簿：
+   ```bash
+   python3 scripts/upload_gphotos.py --job "/path/to/job.json"
+   ```
+
+## Google Photos 自動上傳設定
+
+1. 安裝 Google 授權套件：
+   ```bash
+   pip install google-auth google-auth-oauthlib
+   ```
+2. 前往 [Google Cloud Console](https://console.cloud.google.com/apis/library/photoslibrary.googleapis.com) 開啟 **Photos Library API**，建立 **Desktop app** 類型的 OAuth 2.0 Client ID，並將下載的 JSON 存至 `~/.config/filmtag/client_secret.json`。
+3. 在單卷設定檔中將 `googlePhotos.enabled` 設為 `true`，並在 `googlePhotos.albums` 填入一個或多個相簿名稱。
+4. 執行 `python3 scripts/upload_gphotos.py --job "/path/to/job.json"`。首次執行會開啟瀏覽器進行 OAuth 授權，之後會自動重用 `~/.config/filmtag/gphotos_token.json`。
+   > **注意：** 因應 Google Photos Library API 政策限制（2025 年 3 月起），API 僅可存取及加入由同一個 OAuth App 建立的相簿，無法直接寫入先前手動建立的舊相簿或共享相簿。
 
 ## 設定檔欄位說明（`templates/job.template.json`）
 
