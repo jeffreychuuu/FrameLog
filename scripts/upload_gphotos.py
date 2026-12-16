@@ -1,0 +1,192 @@
+#!/usr/bin/env python3
+"""Upload FilmTag-processed photos to Google Photos and attach them to multiple albums via official API."""
+
+import argparse
+import json
+import os
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+SCOPES = [
+    "https://www.googleapis.com/auth/photoslibrary.appendonly",
+    "https://www.googleapis.com/auth/photoslibrary.edit.appcreateddata",
+    "https://www.googleapis.com/auth/photoslibrary.readonly.appcreateddata",
+]
+API_BASE = "https://photoslibrary.googleapis.com/v1"
+IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".tif", ".tiff"}
+
+
+def get_credentials(client_secret_path: Path, token_path: Path):
+    try:
+        from google.auth.transport.requests import Request
+        from google.oauth2.credentials import Credentials
+        from google_auth_oauthlib.flow import InstalledAppFlow
+    except ImportError as exc:
+        raise SystemExit(
+            "Missing Google Auth libraries. Install with:\n"
+            "  pip install google-auth google-auth-oauthlib"
+        ) from exc
+
+    creds = None
+    if token_path.exists():
+        creds = Credentials.from_authorized_user_file(str(token_path), SCOPES)
+    if not creds or not creds.valid:
+        if creds and creds.expired and creds.refresh_token:
+            creds.refresh(Request())
+        else:
+            if not client_secret_path.exists():
+                raise SystemExit(f"OAuth client secret not found: {client_secret_path}")
+            flow = InstalledAppFlow.from_client_secrets_file(str(client_secret_path), SCOPES)
+            creds = flow.run_local_server(port=0)
+        token_path.parent.mkdir(parents=True, exist_ok=True)
+        token_path.write_text(creds.to_json(), encoding="utf-8")
+    return creds
+
+
+def api_json(method: str, url: str, token: str, body: dict | None = None) -> dict:
+    data = json.dumps(body).encode("utf-8") if body is not None else None
+    req = urllib.request.Request(url, data=data, method=method)
+    req.add_header("Authorization", f"Bearer {token}")
+    if data is not None:
+        req.add_header("Content-Type", "application/json")
+    try:
+        with urllib.request.urlopen(req) as resp:
+            raw = resp.read().decode("utf-8")
+            return json.loads(raw) if raw else {}
+    except urllib.error.HTTPError as e:
+        err_body = e.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"Google Photos API {e.code} on {url}: {err_body}") from e
+
+
+def list_app_albums(token: str) -> dict[str, dict]:
+    albums = {}
+    page_token = None
+    while True:
+        url = f"{API_BASE}/albums?pageSize=50"
+        if page_token:
+            url += f"&pageToken={page_token}"
+        res = api_json("GET", url, token)
+        for alb in res.get("albums", []):
+            albums[alb["title"]] = alb
+        page_token = res.get("nextPageToken")
+        if not page_token:
+            break
+    return albums
+
+
+def ensure_albums(token: str, titles: list[str], cache: dict[str, str]) -> dict[str, dict]:
+    existing = list_app_albums(token)
+    result = {}
+    for title in titles:
+        if title in existing:
+            result[title] = existing[title]
+            cache[title] = existing[title]["id"]
+            continue
+        created = api_json("POST", f"{API_BASE}/albums", token, {"album": {"title": title}})
+        result[title] = created
+        cache[title] = created["id"]
+        print(f"Created app album: {title} ({created.get('id')})")
+    return result
+
+
+def upload_bytes(token: str, file_path: Path) -> str:
+    data = file_path.read_bytes()
+    req = urllib.request.Request(f"{API_BASE}/uploads", data=data, method="POST")
+    req.add_header("Authorization", f"Bearer {token}")
+    req.add_header("Content-type", "application/octet-stream")
+    req.add_header("X-Goog-Upload-Content-Type", "image/jpeg")
+    req.add_header("X-Goog-Upload-Protocol", "raw")
+    req.add_header("X-Goog-Upload-File-Name", file_path.name)
+    try:
+        with urllib.request.urlopen(req) as resp:
+            return resp.read().decode("utf-8").strip()
+    except urllib.error.HTTPError as e:
+        err_body = e.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"Upload failed for {file_path.name} ({e.code}): {err_body}") from e
+
+
+def resolve_upload_dir(cfg: dict) -> Path:
+    input_dir = Path(cfg["inputDir"])
+    out_cfg = cfg.get("output") or {}
+    if out_cfg.get("mode") == "in_place":
+        return input_dir
+    if out_cfg.get("outputDir"):
+        return Path(out_cfg["outputDir"])
+    return input_dir / (out_cfg.get("outputSubfolder") or "FilmTag")
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Upload FilmTag photos to Google Photos and add to multiple albums.")
+    ap.add_argument("--job", required=True, help="Path to filmtag job JSON")
+    ap.add_argument("--albums", nargs="*", help="Override album titles from job.json")
+    ap.add_argument("--dry-run", action="store_true", help="List files and target albums without uploading")
+    args = ap.parse_args()
+
+    job_path = Path(args.job).resolve()
+    cfg = json.loads(job_path.read_text(encoding="utf-8"))
+    gp_cfg = cfg.get("googlePhotos") or {}
+
+    upload_dir = resolve_upload_dir(cfg)
+    if not upload_dir.exists():
+        raise SystemExit(f"Output directory not found: {upload_dir}")
+
+    files = sorted(p for p in upload_dir.iterdir() if p.is_file() and p.suffix.lower() in IMAGE_EXTS)
+    if not files:
+        raise SystemExit(f"No image files found in {upload_dir}")
+
+    albums = args.albums if args.albums is not None else gp_cfg.get("albums", [])
+    if args.dry_run:
+        print(f"[DRY RUN] Would upload {len(files)} files from {upload_dir}")
+        print(f"[DRY RUN] Target Google Photos albums: {albums or '(library only, no album)'}")
+        return
+
+    client_secret = Path(os.path.expanduser(gp_cfg.get("clientSecretPath") or "~/.config/filmtag/client_secret.json"))
+    token_path = Path(os.path.expanduser(gp_cfg.get("tokenPath") or "~/.config/filmtag/gphotos_token.json"))
+    creds = get_credentials(client_secret, token_path)
+    token = creds.token
+
+    # 1. Upload raw bytes -> uploadTokens
+    new_items = []
+    for i, fp in enumerate(files, start=1):
+        print(f"[{i}/{len(files)}] Uploading {fp.name}...")
+        up_token = upload_bytes(token, fp)
+        new_items.append({
+            "description": fp.stem,
+            "simpleMediaItem": {"fileName": fp.name, "uploadToken": up_token},
+        })
+
+    # 2. batchCreate media items (max 50 per call)
+    created_ids = []
+    for start in range(0, len(new_items), 50):
+        chunk = new_items[start : start + 50]
+        res = api_json("POST", f"{API_BASE}/mediaItems:batchCreate", token, {"newMediaItems": chunk})
+        for r in res.get("newMediaItemResults", []):
+            status = r.get("status", {})
+            if status.get("code", 0) != 0 and status.get("message", "Success") != "Success":
+                print("  WARN:", status)
+            mi = r.get("mediaItem")
+            if mi and mi.get("id"):
+                created_ids.append(mi["id"])
+
+    print(f"Created {len(created_ids)}/{len(files)} media items in Google Photos.")
+
+    # 3. Attach to multiple app-created albums
+    if albums and created_ids:
+        cache = gp_cfg.get("albumIdCache") or {}
+        alb_map = ensure_albums(token, albums, cache)
+        for title, alb in alb_map.items():
+            alb_id = alb["id"]
+            for start in range(0, len(created_ids), 50):
+                api_json("POST", f"{API_BASE}/albums/{alb_id}:batchAddMediaItems", token, {
+                    "mediaItemIds": created_ids[start : start + 50]
+                })
+            print(f"Added {len(created_ids)} items to album '{title}' -> {alb.get('productUrl', alb_id)}")
+
+        gp_cfg["albumIdCache"] = cache
+        cfg["googlePhotos"] = gp_cfg
+        job_path.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

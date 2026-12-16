@@ -79,5 +79,10 @@ Filmtag-Skills/
 | `gps.fallbackToAdjacent` | `boolean` | `true` | 無法辨識的照片是否自動沿用前後張相鄰 GPS。 |
 | `gps.tripContextHint` | `string` | `""` | 旅程或地點大範圍提示（可提升 GPS 估算準確率）。 |
 | `gps.defaultLocation` | `object \| null` | `null` | 整卷皆無法辨識時的預設 `{lat, lng, place}`。 |
+| `googlePhotos.enabled` | `boolean` | `false` | 是否啟用 Google Photos 自動上傳步驟。 |
+| `googlePhotos.albums` | `string[]` | `[]` | 要同時加入的一個或多個 Google Photos 相簿名稱（由本 App 建立）。 |
+| `googlePhotos.clientSecretPath` | `string` | `"~/.config/filmtag/client_secret.json"` | Google Cloud OAuth 2.0 `client_secret.json` 路徑。 |
+| `googlePhotos.tokenPath` | `string` | `"~/.config/filmtag/gphotos_token.json"` | OAuth 授權 Token 暫存路徑。 |
+| `googlePhotos.albumIdCache` | `object` | `{}` | 自動記錄「相簿名稱 → Google Photos Album ID」的快取。 |
 | `overrides.ranges` | `array` | `[]` | 分段覆寫日期或鏡頭的設定（可選）。 |
 | `overrides.frames` | `object` | `{}` | 逐張覆寫設定，以格數為鍵（`"01"`、`"02"`…），包含 `file`、`date`、`time`、`lens`、`gps`。 |

@@ -78,5 +78,10 @@ Filmtag-Skills/
 | `gps.fallbackToAdjacent` | `boolean` | `true` | Inherit GPS from adjacent frames for unrecognizable shots. |
 | `gps.tripContextHint` | `string` | `""` | Optional location/trip hint to improve GPS accuracy. |
 | `gps.defaultLocation` | `object \| null` | `null` | Fallback `{lat, lng, place}` if no frame can be geolocated. |
+| `googlePhotos.enabled` | `boolean` | `false` | Enable Google Photos upload step. |
+| `googlePhotos.albums` | `string[]` | `[]` | One or more app-created Google Photos album titles to attach uploaded photos to. |
+| `googlePhotos.clientSecretPath` | `string` | `"~/.config/filmtag/client_secret.json"` | Google Cloud OAuth 2.0 client secret JSON path. |
+| `googlePhotos.tokenPath` | `string` | `"~/.config/filmtag/gphotos_token.json"` | Cached OAuth token JSON path. |
+| `googlePhotos.albumIdCache` | `object` | `{}` | Auto-populated map of album title → Google Photos album ID. |
 | `overrides.ranges` | `array` | `[]` | Optional range overrides for date/lens segments. |
 | `overrides.frames` | `object` | `{}` | Per-frame overrides keyed by frame number (`"01"`, `"02"`, …) with `file`, `date`, `time`, `lens`, `gps`. |

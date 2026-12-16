@@ -14,6 +14,7 @@ Batch-writes FilmTag-compatible **EXIF**, **XMP**, and **GPS** metadata to scann
 - `scripts/make_sheets.py` — Builds labeled contact sheets of a film roll (automatically excluding lab index prints).
 - `scripts/timeline_helper.py` — Extracts and aligns digital reference photos to UTC (supports camera timezone offset correction) and builds windowed reference contact sheets.
 - `scripts/apply_filmtag.py` — Stages files on local SSD (`tempfile.mkdtemp`), writes all EXIF/XMP/GPS in a single `exiftool -@` batch invocation, copies tagged & renamed files to the output folder (default: `<inputDir>/FilmTag/`), and verifies sample outputs.
+- `scripts/upload_gphotos.py` — Uploads tagged photos to Google Photos via official Library API (`photoslibrary.appendonly` + `photoslibrary.edit.appcreateddata`) and attaches them to multiple app-created albums.
 
 ## Requirements
 

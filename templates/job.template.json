@@ -48,6 +48,13 @@
     "tripContextHint": "",
     "defaultLocation": null
   },
+  "googlePhotos": {
+    "enabled": false,
+    "albums": [],
+    "clientSecretPath": "~/.config/filmtag/client_secret.json",
+    "tokenPath": "~/.config/filmtag/gphotos_token.json",
+    "albumIdCache": {}
+  },
   "overrides": {
     "ranges": [],
     "frames": {}
