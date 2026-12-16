@@ -43,7 +43,11 @@ python3 scripts/make_sheets.py --input-dir "<film_roll_dir>" --out-dir "<scratch
 ```
 Inspect the generated contact sheets to determine:
 - **Frame order**: Normal (`#01` → `#36`) vs. reverse-order pre-wind cameras (e.g. `Fuji Cardia Travel mini op`, where `#36` was shot first and `#01` was shot last).
-- **Orientation**: Check if any vertical/portrait frames were scanned sideways (or upside down) and set `rotate` (`90`, `180`, or `270` clockwise) on those frames; `apply_filmtag.py` performs lossless `jpegtran` rotation automatically.
+- **Orientation**: Check if any vertical/portrait frames were scanned sideways (or upside down) and set `rotate` (`90`, `180`, or `270` clockwise) on those frames:
+  - Top (sky/head) on the **left** → `90` (90° clockwise).
+  - Top (sky/head) on the **right** → `270` (270° clockwise / 90° counter-clockwise).
+  - `apply_filmtag.py` performs lossless `jpegtran` rotation automatically.
+  - **Mandatory post-rotation visual check**: After `apply_filmtag.py` finishes, visually verify all rotated output files before running `upload_gphotos.py`.
 - **Multi-focal / multi-lens switches**: For dual-focal point-and-shoots (e.g. `Fujinon 28mm F/3.5` vs `45mm F/5.6`) or interchangeable-lens bodies (`Leica MP` 28mm vs 35mm), estimate each frame's lens from field of view and perspective compression.
 
 ### 3. Optional Digital Photo Timeline Alignment (UTC)
