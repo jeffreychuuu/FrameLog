@@ -1,5 +1,7 @@
 # Filmtag-Skills
 
+**English** | [繁體中文](./README.zh.md)
+
 Reusable AI Agent Skill (`filmtag-batch`) for batch-tagging scanned film rolls with **[FilmTag](https://github.com/jeffreychuuu/filmtag)**-compatible EXIF, XMP, and GPS metadata using local `exiftool`.
 
 ## Features
