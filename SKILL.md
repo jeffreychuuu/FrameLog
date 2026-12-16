@@ -1,0 +1,64 @@
+---
+name: filmtag-batch
+description: Batch-tag scanned film rolls with FilmTag-compatible EXIF, XMP, and GPS metadata using local exiftool. Supports visual GPS estimation (with adjacent-frame fallback), multi-focal lens estimation, digital-photo UTC timeline matching, and fast local-SSD staging before copying to cloud drives. Use when the user asks to tag, write EXIF/XMP/GPS, or rename a folder of film scans following FilmTag rules.
+---
+
+# FilmTag Batch Skill
+
+Batch-writes FilmTag-compatible **EXIF**, **XMP**, and **GPS** metadata to scanned film JPEGs using local `exiftool`, matching the exact metadata format of [FilmTag](https://github.com/jeffreychuuu/filmtag).
+
+## Bundled Assets
+
+- `data.json` — Gear & film catalog (`artists`, `cameras`, `lenses`, `films`, `labs`, `processes`, `pushpulls`, `scanners`). Always look up camera `make`, `model`, `shutter`, lens `name`/`focal`/`aperture`, and film `iso` from this file.
+- `templates/job.template.json` — Reusable per-roll job config schema.
+- `scripts/make_sheets.py` — Builds labeled contact sheets of a film roll (automatically excluding lab index prints).
+- `scripts/timeline_helper.py` — Extracts and aligns digital reference photos to UTC (supports camera timezone offset correction) and builds windowed reference contact sheets.
+- `scripts/apply_filmtag.py` — Stages files on local SSD (`tempfile.mkdtemp`), writes all EXIF/XMP/GPS in a single `exiftool -@` batch invocation, copies tagged & renamed files to the output folder (default: `<inputDir>/FilmTag/`), and verifies sample outputs.
+
+## Requirements
+
+- `exiftool` (e.g. `brew install exiftool`)
+- Python 3.10+ with `Pillow` (`pip install Pillow`)
+
+## Standard Workflow
+
+### 1. Inspect Roll & Auto-Prefill
+1. List the target `inputDir` and auto-exclude lab index prints (filenames containing `索引圖`, `index`, `contact_sheet`, or `content_sheet`).
+2. Infer obvious defaults from the folder name/path (e.g. `Fiona` → lab `Fiona`, `NORITSU` → scanner `Noritsu HS-1800`, `KD400` → candidate Kodak 400 stocks) and look up exact specs from `data.json`.
+3. Ask the user only for missing required details (camera, film stock, optional digital reference folder, fallback date if unmatched).
+
+### 2. Visual Inspection & Roll Direction
+Run `scripts/make_sheets.py`:
+```bash
+python3 scripts/make_sheets.py --input-dir "<film_roll_dir>" --out-dir "<scratch_dir>"
+```
+Inspect the generated contact sheets to determine:
+- **Frame order**: Normal (`#01` → `#36`) vs. reverse-order pre-wind cameras (e.g. `Fuji Cardia Travel mini op`, where `#36` was shot first and `#01` was shot last).
+- **Multi-focal / multi-lens switches**: For dual-focal point-and-shoots (e.g. `Fujinon 28mm F/3.5` vs `45mm F/5.6`) or interchangeable-lens bodies (`Leica MP` 28mm vs 35mm), estimate each frame's lens from field of view and perspective compression.
+
+### 3. Optional Digital Photo Timeline Alignment (UTC)
+If the user provides digital reference photo folder(s) or manifest JSON(s), run `scripts/timeline_helper.py`:
+```bash
+python3 scripts/timeline_helper.py --manifest "<manifest.json>" --out-dir "<scratch_dir>"
+```
+- Map all timestamps via **UTC** (`OffsetTimeOriginal` set to the local shooting timezone, e.g. `+02:00` for Finland winter or `+08:00` for HK, so Apple Photos / Google Photos / Lightroom align film scans with digital photos seamlessly).
+- Watch for digital cameras whose internal clock was left in home timezone (e.g. Ricoh GR IV left on UTC+8 while traveling in UTC+2) and apply `--camera-offset-hours` when aligning.
+- Match film frames to digital shots by scene, clothing, lighting, and landmarks; interpolate timestamps for frames between matched anchors.
+- If a roll or segment cannot be matched or inferred from context, ask the user for a fallback default date before writing.
+
+### 4. Visual GPS Estimation + Adjacent Fallback
+- Identify landmarks, signs, shops, and scenery to look up accurate `(lat, lng)` coordinates.
+- For close-ups, indoor shots, or unrecognizable frames, inherit coordinates from adjacent frames in the same sequence (`confidence: "inferred_from_adjacent"`).
+
+### 5. Save Job JSON & Confirm Before Writing
+Populate the job JSON (based on `templates/job.template.json`) with `defaults`, `excludeFiles`, and per-frame `overrides.frames` (date, time, lens, GPS, confidence, reason). Present a concise summary table to the user and wait for confirmation before writing.
+
+### 6. Fast Local-SSD Batch Write & Verify
+Run `scripts/apply_filmtag.py`:
+```bash
+python3 scripts/apply_filmtag.py --job "<path/to/job.json>"
+```
+- **Default safety**: Outputs to `<inputDir>/FilmTag/` subfolder, leaving original scans untouched (only overwrites in place if `output.mode` is explicitly `"in_place"`).
+- **Filename format** (matches FilmTag `date.js`): `<FilmPascalCase>_<YYYYMMDDHHMM>_<NN>.jpg`, numbered chronologically (`01`..`NN`) by default.
+- **Performance**: Always stages copies and runs a single `exiftool -@ argfile` batch on local SSD before copying finished files to cloud storage (Google Drive / iCloud Drive), avoiding FUSE per-file rewrite slowdowns.
+- **Verification**: Automatically verifies sample outputs with `exiftool` and reports `Make`, `Model`, `LensModel`, `FocalLength`, `FNumber`, `ISO`, `DateTimeOriginal`, `OffsetTimeOriginal`, `GPSPosition`, and `Software`.

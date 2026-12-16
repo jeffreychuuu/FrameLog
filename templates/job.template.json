@@ -1,0 +1,55 @@
+{
+  "$schema_note": "Reusable FilmTag EXIF/XMP/GPS batch job config. Replace inputDir and defaults per roll; populate overrides.frames before running scripts/apply_filmtag.py.",
+  "gearCatalogPath": "../data.json",
+  "inputDir": "/path/to/your/film/roll/folder",
+  "excludeFiles": [],
+  "output": {
+    "mode": "subfolder",
+    "outputSubfolder": "FilmTag",
+    "outputDir": null,
+    "renameFiles": true,
+    "numbering": "chronological",
+    "generateContentSheet": false
+  },
+  "defaults": {
+    "artist": "Jeffrey Chu",
+    "camera": {
+      "make": "",
+      "model": "",
+      "shutter": null
+    },
+    "lens": {
+      "name": "",
+      "focal": "",
+      "aperture": ""
+    },
+    "film": {
+      "name": "",
+      "iso": "400"
+    },
+    "lab": "Fiona",
+    "process": "C-41",
+    "pushpull": "Normal",
+    "scanner": "Noritsu HS-1800",
+    "publicDesc": true,
+    "startDate": "",
+    "startTime": "12:00",
+    "timezone": "+08:00"
+  },
+  "inference": {
+    "referenceDigitalDirs": [],
+    "referenceManifests": [],
+    "estimateLensFromImages": false,
+    "candidateLenses": []
+  },
+  "gps": {
+    "autoInferFromImages": true,
+    "fallbackToAdjacent": true,
+    "tripContextHint": "",
+    "defaultLocation": null
+  },
+  "overrides": {
+    "ranges": [],
+    "frames": {}
+  }
+}
