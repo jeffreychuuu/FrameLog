@@ -57,7 +57,7 @@ def resolve_output_dir(cfg: dict) -> tuple[Path, bool]:
         return input_dir, True
     if out_cfg.get("outputDir"):
         return Path(out_cfg["outputDir"]), False
-    sub = out_cfg.get("outputSubfolder") or "FilmTag"
+    sub = out_cfg.get("outputSubfolder") or "FrameLog"
     return input_dir / sub, False
 
 

@@ -121,7 +121,7 @@ def resolve_upload_dir(cfg: dict) -> Path:
         return input_dir
     if out_cfg.get("outputDir"):
         return Path(out_cfg["outputDir"])
-    return input_dir / (out_cfg.get("outputSubfolder") or "FilmTag")
+    return input_dir / (out_cfg.get("outputSubfolder") or "FrameLog")
 
 
 def build_critique_map(cfg: dict) -> dict[str, str]:

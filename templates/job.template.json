@@ -5,7 +5,7 @@
   "excludeFiles": [],
   "output": {
     "mode": "subfolder",
-    "outputSubfolder": "FilmTag",
+    "outputSubfolder": "FrameLog",
     "outputDir": null,
     "renameFiles": true,
     "numbering": "chronological",

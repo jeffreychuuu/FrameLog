@@ -12,7 +12,7 @@ An AI-powered **Film + Digital** photo workflow skill (`framelog`) for batch EXI
 - **Digital Photo UTC Timeline Alignment**: Matches film scans against digital reference albums (e.g. iPhone / Ricoh GR IV) to recover minute-accurate shooting timestamps (handling camera timezone offsets).
 - **Multi-Focal / Multi-Lens Estimation**: Per-frame lens assignment for dual-focal point-and-shoots (e.g. `Fuji Cardia Travel mini op` 28mm vs 45mm) or interchangeable-lens cameras.
 - **Lossless Orientation Rotation (`jpegtran`)**: Automatically detects sideways portrait scans and rotates losslessly (`90` / `180` / `270`) with `Orientation=1` reset and post-rotation visual verification.
-- **Fast Local-SSD Staging**: Outputs to a `FilmTag/` subfolder by default (preserving originals) and stages all `exiftool` batch writes on local SSD before copying back to Google Drive / iCloud Drive.
+- **Fast Local-SSD Staging**: Outputs to a `FrameLog/` subfolder by default (preserving originals) and stages all `exiftool` batch writes on local SSD before copying back to Google Drive / iCloud Drive.
 - **Google Photos Multi-Album Auto-Upload**: Uploads via official Library API and attaches photos to multiple app-created albums simultaneously (with `albumIdCache` for renamed albums and deduplication fallback).
 - **Universal Film + Digital 10-Point Critique (`--patch-descriptions`)**: Generates strict 10-point Traditional Chinese critiques (`Keep / Fix / Cut`, dual-track film vs digital exposure/post-processing advice, gear footer) into Google Photos descriptions, plus a roll-wide blind-spot diagnosis.
 - **Post-Upload Local Cleanup**: Supports `delete` (default after verified upload), `trash` (macOS Trash), `subfolder` (remove `FilmTag/` only), or `none`.
