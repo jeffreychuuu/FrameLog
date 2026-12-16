@@ -231,7 +231,7 @@ def main():
         job_path.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     # 4. Optional local cleanup (ONLY if all files were created in Google Photos)
-    cleanup_mode = args.cleanup or gp_cfg.get("cleanupAfterUpload", "none")
+    cleanup_mode = args.cleanup or gp_cfg.get("cleanupAfterUpload", "delete")
     if cleanup_mode != "none":
         if len(created_ids) != len(files):
             print(f"SKIP cleanup: only {len(created_ids)}/{len(files)} items confirmed.")
