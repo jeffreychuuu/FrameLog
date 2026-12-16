@@ -96,6 +96,7 @@ Filmtag-Skills/
 | `gps.defaultLocation` | `object \| null` | `null` | 整卷皆無法辨識時的預設 `{lat, lng, place}`。 |
 | `googlePhotos.enabled` | `boolean` | `false` | 是否啟用 Google Photos 自動上傳步驟。 |
 | `googlePhotos.albums` | `string[]` | `[]` | 要同時加入的一個或多個 Google Photos 相簿名稱（由本 App 建立）。 |
+| `googlePhotos.cleanupAfterUpload` | `string` | `"none"` | 上傳完成並確認全部成功後的本機清理方式：`"none"`（全部保留）、`"subfolder"`（只刪 `FilmTag/` 子資料夾）、`"trash"`（整個菲林資料夾移至 macOS 垃圾桶）、`"delete"`（永久刪除整個菲林資料夾）。 |
 | `googlePhotos.clientSecretPath` | `string` | `"~/.config/filmtag/client_secret.json"` | Google Cloud OAuth 2.0 `client_secret.json` 路徑。 |
 | `googlePhotos.tokenPath` | `string` | `"~/.config/filmtag/gphotos_token.json"` | OAuth 授權 Token 暫存路徑。 |
 | `googlePhotos.albumIdCache` | `object` | `{}` | 自動記錄「相簿名稱 → Google Photos Album ID」的快取。 |

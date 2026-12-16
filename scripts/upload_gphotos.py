@@ -4,6 +4,8 @@
 import argparse
 import json
 import os
+import shutil
+import subprocess
 import time
 import urllib.error
 import urllib.request
@@ -126,6 +128,7 @@ def main():
     ap = argparse.ArgumentParser(description="Upload FilmTag photos to Google Photos and add to multiple albums.")
     ap.add_argument("--job", required=True, help="Path to filmtag job JSON")
     ap.add_argument("--albums", nargs="*", help="Override album titles from job.json")
+    ap.add_argument("--cleanup", choices=["none", "subfolder", "trash", "delete"], help="Local cleanup mode after verified upload")
     ap.add_argument("--dry-run", action="store_true", help="List files and target albums without uploading")
     args = ap.parse_args()
 
@@ -226,6 +229,29 @@ def main():
         gp_cfg["albumIdCache"] = cache
         cfg["googlePhotos"] = gp_cfg
         job_path.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    # 4. Optional local cleanup (ONLY if all files were created in Google Photos)
+    cleanup_mode = args.cleanup or gp_cfg.get("cleanupAfterUpload", "none")
+    if cleanup_mode != "none":
+        if len(created_ids) != len(files):
+            print(f"SKIP cleanup: only {len(created_ids)}/{len(files)} items confirmed.")
+            return
+        input_dir = Path(cfg["inputDir"])
+        if cleanup_mode == "subfolder":
+            if upload_dir != input_dir and upload_dir.exists():
+                shutil.rmtree(upload_dir)
+                print(f"Cleanup (subfolder): removed {upload_dir}")
+        elif cleanup_mode == "trash":
+            trash_dir = Path.home() / ".Trash"
+            target = input_dir
+            dst = trash_dir / target.name
+            if dst.exists():
+                dst = trash_dir / f"{target.name}_{int(time.time())}"
+            shutil.move(str(target), str(dst))
+            print(f"Cleanup (trash): moved {target} -> {dst}")
+        elif cleanup_mode == "delete":
+            shutil.rmtree(input_dir)
+            print(f"Cleanup (delete): permanently removed {input_dir}")
 
 
 if __name__ == "__main__":

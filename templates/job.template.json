@@ -51,6 +51,7 @@
   "googlePhotos": {
     "enabled": false,
     "albums": [],
+    "cleanupAfterUpload": "none",
     "clientSecretPath": "~/.config/filmtag/client_secret.json",
     "tokenPath": "~/.config/filmtag/gphotos_token.json",
     "albumIdCache": {}

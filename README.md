@@ -95,6 +95,7 @@ Filmtag-Skills/
 | `gps.defaultLocation` | `object \| null` | `null` | Fallback `{lat, lng, place}` if no frame can be geolocated. |
 | `googlePhotos.enabled` | `boolean` | `false` | Enable Google Photos upload step. |
 | `googlePhotos.albums` | `string[]` | `[]` | One or more app-created Google Photos album titles to attach uploaded photos to. |
+| `googlePhotos.cleanupAfterUpload` | `string` | `"none"` | Post-upload local cleanup: `"none"` (keep all), `"subfolder"` (remove `FilmTag/` only), `"trash"` (move roll folder to macOS Trash), or `"delete"` (permanently delete roll folder). |
 | `googlePhotos.clientSecretPath` | `string` | `"~/.config/filmtag/client_secret.json"` | Google Cloud OAuth 2.0 client secret JSON path. |
 | `googlePhotos.tokenPath` | `string` | `"~/.config/filmtag/gphotos_token.json"` | Cached OAuth token JSON path. |
 | `googlePhotos.albumIdCache` | `object` | `{}` | Auto-populated map of album title → Google Photos album ID. |
