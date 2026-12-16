@@ -82,27 +82,28 @@ python3 scripts/apply_filmtag.py --job "<path/to/job.json>"
 For digital cameras without built-in GPS (e.g. **Ricoh GR IV**, Leica M digital):
 - Run `apply_filmtag.py --job <job.json> --gps-only` (or set `output.gpsOnly: true`).
 - **Preserves 100% of original digital EXIF** (`Make`, `Model`, `LensModel`, `ExposureTime`, `FNumber`, `ISO`, `DateTimeOriginal`, `Software`) and original filenames.
-### 8. Per-Photo 10-Point Critique (Google Photos Description) & Roll-Wide Diagnosis
-- Before uploading to Google Photos, generate an honest, structured **10-point Traditional Chinese critique** (≤ 990 chars, strict scoring: typical good shots `5.5–7.2/10`, standout `7.8+/10`) for each frame and store it in `overrides.frames["NN"].critique` using these **5 modules**:
+### 8. Universal Film + Digital 10-Point Critique (Google Photos Description) & Roll-Wide Diagnosis
+- Before uploading to Google Photos (works for both **Film** and **Digital** photos, including `--gps-only` digital batches), generate an honest, strict **10-point Traditional Chinese critique** (≤ 990 chars; typical good shots `5.5–7.2/10`, standout `7.8+/10`) and store it in `overrides.frames["NN"].critique`:
   ```text
-  《作品標題》X.X/10｜[精選保留 Keep / 後期可救 Fix / 試片淘汰 Cut]
+  《作品標題》X.X/10｜媒介：[菲林／數碼]｜分級：[精選保留／後期可救／試片淘汰]
 
-  技術執行與菲林特性：
-  （對焦、安全快門、測光／閃燈、菲林色溫與寬容度表現）
+  1. 技術執行與媒介特性（X.X/10）：
+  （對焦、快門穩定度、景深；[菲林]保暗部／色溫片匹配／掃描黑位與顆粒；[數碼]保高光／高ISO噪點銳化／白平衡與直出自然度）
 
-  構圖與視覺減法：
-  （視角、前後景層次、邊緣雜物／背景穿幫檢查、無效留白）
+  2. 構圖與視覺減法（X.X/10）：
+  （主體比重、引導線、水平線、邊緣雜物／背景穿幫、留白有效性）
 
-  光影與氣氛：
-  （高光暗部、色調與決定性瞬間／情緒張力）
+  3. 光影層次與色彩（X.X/10）：
+  （光質方向、明暗反差、色彩對比與情緒統一性）
 
-  改善建議：〈問題短題〉
-  • 現有底片後期補救：（Lightroom 裁切／拉水平／白平衡／黑位調整）
-  • 下次現場重拍修正：（企位、等待時機、快門／曝光補償具體動作）
+  4. 題材與決定性瞬間（X.X/10）：
+  （故事感、人物神態／肢體時機、氣氛感染力）
 
-  評分：X.X/10（技術 X.X｜構圖 X.X｜光影 X.X｜氣氛 X.X）
+  5. 改善建議：〈核心問題短題〉
+  • 後期補救（含數碼過度修飾檢查）：...
+  • 下次現場修正（構圖走位／機身設定／按快門時機）：...
 
-  📷 <Camera> · <Lens> · <Film>
+  📷 <Camera> · <Lens> · <Film or Digital>
   ```
-- **Batch Roll-Wide Diagnosis**: After inspecting the full roll, also present a concise **「整組共通盲點總結」** in chat (systemic habits across frames, e.g., horizon tilt, low-light shutter blur, excessive dead white sky, edge distractions).
-- Keep local JPEG `EXIF:ImageDescription` in standard FilmTag format; `upload_gphotos.py` automatically writes `critique` into Google Photos `description` on upload (or backfills existing app-owned photos with `--patch-descriptions`).
+- **Batch Roll-Wide Diagnosis**: After inspecting the full batch, also present a concise **「整組相共通盲點總結」** in chat (2–4 repeating technical/composition habits + Top 2–3 Keep picks with reasons).
+- Keep local JPEG `EXIF:ImageDescription` in standard FilmTag format (or untouched in `--gps-only` mode); `upload_gphotos.py` automatically writes `critique` into Google Photos `description` on upload (or backfills existing app-owned photos with `--patch-descriptions`).
