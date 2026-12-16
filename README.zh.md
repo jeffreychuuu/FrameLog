@@ -46,3 +46,38 @@ Filmtag-Skills/
    ```bash
    python3 scripts/apply_filmtag.py --job "/path/to/job.json"
    ```
+
+## 設定檔欄位說明（`templates/job.template.json`）
+
+| 區塊 / 欄位 | 類型 | 預設值 | 說明 |
+|---|---|---|---|
+| `gearCatalogPath` | `string` | `"../data.json"` | FilmTag 器材與菲林目錄 JSON 路徑。 |
+| `inputDir` | `string` | — | **必填。** 掃描菲林照片所在的資料夾路徑。 |
+| `excludeFiles` | `string[]` | `[]` | 額外略過的檔案名稱（沖掃店索引圖會自動排除）。 |
+| `output.mode` | `string` | `"subfolder"` | `"subfolder"`（輸出至子資料夾，保留原檔）或 `"in_place"`（原地覆寫）。 |
+| `output.outputSubfolder` | `string` | `"FilmTag"` | `mode` 為 `"subfolder"` 時的子資料夾名稱。 |
+| `output.outputDir` | `string \| null` | `null` | 自訂輸出資料夾絕對路徑（可選）。 |
+| `output.renameFiles` | `boolean` | `true` | 是否依 `<FilmPascalCase>_<YYYYMMDDHHMM>_<NN>.jpg` 格式重新命名。 |
+| `output.numbering` | `string` | `"chronological"` | `"chronological"`（依實際拍攝時間排序編號）或 `"frame"`（依原掃描編號）。 |
+| `output.generateContentSheet` | `boolean` | `false` | 是否額外輸出聯絡表圖片。 |
+| `defaults.artist` | `string` | `"Jeffrey Chu"` | 攝影師名稱（寫入 `Artist` / `dc:creator`）。 |
+| `defaults.camera` | `object` | `{make, model, shutter}` | 相機型號；只要 `model` 符合 `data.json`，會自動補齊 `make` 與 `shutter`。 |
+| `defaults.lens` | `object` | `{name, focal, aperture}` | 整卷預設鏡頭；留空時會自動由 `data.json` 帶入。 |
+| `defaults.film` | `object` | `{name, iso}` | 菲林名稱與 ISO；`iso` 可自動由 `data.json` 帶入。 |
+| `defaults.lab` | `string` | `"Fiona"` | 沖掃店名稱。 |
+| `defaults.process` | `string` | `"C-41"` | 沖洗工藝（`C-41`、`ECN-2`、`E-6`、`D-76`）。 |
+| `defaults.pushpull` | `string` | `"Normal"` | 增減感設定（`Normal`、`Push +1`、`Pull -1` 等）。 |
+| `defaults.scanner` | `string` | `"Noritsu HS-1800"` | 掃描機型號。 |
+| `defaults.publicDesc` | `boolean` | `true` | 是否在 `ImageDescription` 開頭加上 `FilmTag by Jeffrey Chu`。 |
+| `defaults.startDate` / `startTime` | `string` | `""` / `"12:00"` | 無法配對時使用的預設起始日期（`YYYY-MM-DD`）與時間（`HH:MM`）。 |
+| `defaults.timezone` | `string` | `"+08:00"` | 拍攝當地時區偏移（例如芬蘭冬令時間為 `"+02:00"`）。 |
+| `inference.referenceDigitalDirs` | `string[]` | `[]` | 用於 UTC 時間軸配對的數碼相簿資料夾路徑。 |
+| `inference.referenceManifests` | `string[]` | `[]` | 用於 UTC 時間軸配對的數碼相清單 JSON 路徑。 |
+| `inference.estimateLensFromImages` | `boolean` | `false` | 是否依照片視角逐張估算鏡頭焦段。 |
+| `inference.candidateLenses` | `object[]` | `[]` | 逐張估算時使用的候選鏡頭清單（例如 28mm 與 45mm）。 |
+| `gps.autoInferFromImages` | `boolean` | `true` | 是否根據地標與招牌視覺估算 GPS 座標。 |
+| `gps.fallbackToAdjacent` | `boolean` | `true` | 無法辨識的照片是否自動沿用前後張相鄰 GPS。 |
+| `gps.tripContextHint` | `string` | `""` | 旅程或地點大範圍提示（可提升 GPS 估算準確率）。 |
+| `gps.defaultLocation` | `object \| null` | `null` | 整卷皆無法辨識時的預設 `{lat, lng, place}`。 |
+| `overrides.ranges` | `array` | `[]` | 分段覆寫日期或鏡頭的設定（可選）。 |
+| `overrides.frames` | `object` | `{}` | 逐張覆寫設定，以格數為鍵（`"01"`、`"02"`…），包含 `file`、`date`、`time`、`lens`、`gps`。 |

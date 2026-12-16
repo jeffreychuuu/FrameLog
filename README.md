@@ -45,3 +45,38 @@ Filmtag-Skills/
    ```bash
    python3 scripts/apply_filmtag.py --job "/path/to/job.json"
    ```
+
+## Job Configuration (`templates/job.template.json`)
+
+| Section / Key | Type | Default | Description |
+|---|---|---|---|
+| `gearCatalogPath` | `string` | `"../data.json"` | Path to FilmTag gear/film catalog JSON. |
+| `inputDir` | `string` | — | **Required.** Folder containing scanned film JPEGs. |
+| `excludeFiles` | `string[]` | `[]` | Extra filenames to skip (lab index prints are auto-excluded). |
+| `output.mode` | `string` | `"subfolder"` | `"subfolder"` (writes to `outputSubfolder`, keeps originals) or `"in_place"`. |
+| `output.outputSubfolder` | `string` | `"FilmTag"` | Subfolder name under `inputDir` when `mode` is `"subfolder"`. |
+| `output.outputDir` | `string \| null` | `null` | Optional custom absolute output folder path. |
+| `output.renameFiles` | `boolean` | `true` | Rename outputs to `<FilmPascalCase>_<YYYYMMDDHHMM>_<NN>.jpg`. |
+| `output.numbering` | `string` | `"chronological"` | `"chronological"` (order by shoot time) or `"frame"` (keep scan number). |
+| `output.generateContentSheet` | `boolean` | `false` | Whether to generate a contact sheet image. |
+| `defaults.artist` | `string` | `"Jeffrey Chu"` | Photographer name (`Artist` / `dc:creator`). |
+| `defaults.camera` | `object` | `{make, model, shutter}` | Camera body; `make`/`shutter` auto-hydrate from `data.json` if `model` matches. |
+| `defaults.lens` | `object` | `{name, focal, aperture}` | Default roll lens; auto-hydrates from `data.json` if omitted. |
+| `defaults.film` | `object` | `{name, iso}` | Film stock name & ISO; `iso` auto-hydrates from `data.json`. |
+| `defaults.lab` | `string` | `"Fiona"` | Developing lab name. |
+| `defaults.process` | `string` | `"C-41"` | Film process (`C-41`, `ECN-2`, `E-6`, `D-76`). |
+| `defaults.pushpull` | `string` | `"Normal"` | Exposure push/pull (`Normal`, `Push +1`, `Pull -1`, etc.). |
+| `defaults.scanner` | `string` | `"Noritsu HS-1800"` | Film scanner model. |
+| `defaults.publicDesc` | `boolean` | `true` | Prefix `ImageDescription` with `FilmTag by Jeffrey Chu`. |
+| `defaults.startDate` / `startTime` | `string` | `""` / `"12:00"` | Fallback start date (`YYYY-MM-DD`) and time (`HH:MM`). |
+| `defaults.timezone` | `string` | `"+08:00"` | Local shooting timezone offset (e.g. `"+02:00"` for Finland winter). |
+| `inference.referenceDigitalDirs` | `string[]` | `[]` | Digital photo folder(s) for UTC timeline matching. |
+| `inference.referenceManifests` | `string[]` | `[]` | Digital photo manifest JSON(s) for UTC timeline matching. |
+| `inference.estimateLensFromImages` | `boolean` | `false` | Enable per-frame focal length estimation. |
+| `inference.candidateLenses` | `object[]` | `[]` | Candidate lenses when estimating per frame (e.g. 28mm vs 45mm). |
+| `gps.autoInferFromImages` | `boolean` | `true` | Visually estimate GPS coordinates from landmarks/signs. |
+| `gps.fallbackToAdjacent` | `boolean` | `true` | Inherit GPS from adjacent frames for unrecognizable shots. |
+| `gps.tripContextHint` | `string` | `""` | Optional location/trip hint to improve GPS accuracy. |
+| `gps.defaultLocation` | `object \| null` | `null` | Fallback `{lat, lng, place}` if no frame can be geolocated. |
+| `overrides.ranges` | `array` | `[]` | Optional range overrides for date/lens segments. |
+| `overrides.frames` | `object` | `{}` | Per-frame overrides keyed by frame number (`"01"`, `"02"`, …) with `file`, `date`, `time`, `lens`, `gps`. |
