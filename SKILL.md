@@ -82,4 +82,24 @@ python3 scripts/apply_filmtag.py --job "<path/to/job.json>"
 For digital cameras without built-in GPS (e.g. **Ricoh GR IV**, Leica M digital):
 - Run `apply_filmtag.py --job <job.json> --gps-only` (or set `output.gpsOnly: true`).
 - **Preserves 100% of original digital EXIF** (`Make`, `Model`, `LensModel`, `ExposureTime`, `FNumber`, `ISO`, `DateTimeOriginal`, `Software`) and original filenames.
-- Writes **only** `EXIF:GPSLatitude/Ref` and `EXIF:GPSLongitude/Ref` using the same 4-tier GPS priority order (signposts zoomed in → matched phone photo GPS via UTC timestamp → landmarks → adjacent-frame fallback).
+### 8. Per-Photo 10-Point Critique (Google Photos Description)
+- Before uploading to Google Photos, generate an honest, structured **10-point Traditional Chinese critique** (≤ 990 chars) for each frame and store it in `overrides.frames["NN"].critique`:
+  ```text
+  《作品標題》X.X/10
+
+  攝影技巧與構圖：
+  ...
+
+  曝光與色彩：
+  ...
+
+  題材與氣氛：
+  ...
+
+  改善建議：〈問題短題〉
+  問題指正：...
+  改善方法：...
+
+  評分：X.X/10
+  ```
+- Keep local JPEG `EXIF:ImageDescription` in standard FilmTag format; `upload_gphotos.py` automatically writes `critique` into Google Photos `description` on upload (or backfills existing app-owned photos with `--patch-descriptions`).

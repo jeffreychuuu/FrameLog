@@ -124,11 +124,41 @@ def resolve_upload_dir(cfg: dict) -> Path:
     return input_dir / (out_cfg.get("outputSubfolder") or "FilmTag")
 
 
+def build_critique_map(cfg: dict) -> dict[str, str]:
+    """Map output filename -> critique text (truncated to Google Photos 1000-char limit)."""
+    import re
+    d = cfg.get("defaults") or {}
+    film_name = (d.get("film") or {}).get("name", "")
+    prefix = "".join(w.capitalize() for w in re.split(r"[^a-zA-Z0-9]+", film_name) if w)
+    out_cfg = cfg.get("output") or {}
+    rename_files = out_cfg.get("renameFiles", True)
+    numbering = out_cfg.get("numbering", "chronological")
+    frames = list((cfg.get("overrides") or {}).get("frames", {}).items())
+    if numbering == "chronological":
+        frames.sort(key=lambda kv: (kv[1]["date"], kv[1]["time"], -int(kv[0]) if kv[0].isdigit() else kv[0]))
+    else:
+        frames.sort(key=lambda kv: int(kv[0]) if kv[0].isdigit() else kv[0])
+    cmap = {}
+    for seq, (k, fr) in enumerate(frames, start=1):
+        crit = (fr.get("critique") or "").strip()
+        if not crit:
+            continue
+        ext = Path(fr["file"]).suffix.lower().lstrip(".")
+        if rename_files:
+            num = seq if numbering == "chronological" else int(k)
+            fname = f"{prefix}_{fr['date'].replace('-', '')}{fr['time'].replace(':', '')}_{num:02d}.{ext}"
+        else:
+            fname = fr["file"]
+        cmap[fname] = crit[:995]
+    return cmap
+
+
 def main():
     ap = argparse.ArgumentParser(description="Upload FilmTag photos to Google Photos and add to multiple albums.")
     ap.add_argument("--job", required=True, help="Path to filmtag job JSON")
     ap.add_argument("--albums", nargs="*", help="Override album titles from job.json")
     ap.add_argument("--cleanup", choices=["none", "subfolder", "trash", "delete"], help="Local cleanup mode after verified upload")
+    ap.add_argument("--patch-descriptions", action="store_true", help="Patch descriptions on already-uploaded app-owned photos in the first album instead of re-uploading")
     ap.add_argument("--dry-run", action="store_true", help="List files and target albums without uploading")
     args = ap.parse_args()
 
@@ -154,14 +184,43 @@ def main():
     token_path = Path(os.path.expanduser(gp_cfg.get("tokenPath") or "~/.config/filmtag/gphotos_token.json"))
     creds = get_credentials(client_secret, token_path)
     token = creds.token
+    critique_map = build_critique_map(cfg)
+
+    if args.patch_descriptions:
+        if not albums:
+            raise SystemExit("--patch-descriptions requires at least one album in googlePhotos.albums")
+        cache = gp_cfg.get("albumIdCache") or {}
+        alb_map = ensure_albums(token, [albums[0]], cache)
+        alb_id = alb_map[albums[0]]["id"]
+        all_items, pt = [], None
+        while True:
+            body = {"albumId": alb_id, "pageSize": 100}
+            if pt:
+                body["pageToken"] = pt
+            res = api_json("POST", f"{API_BASE}/mediaItems:search", token, body)
+            all_items.extend(res.get("mediaItems", []))
+            pt = res.get("nextPageToken")
+            if not pt:
+                break
+        patched = 0
+        for item in all_items:
+            fn = item.get("filename", "")
+            if fn in critique_map:
+                api_json("PATCH", f"{API_BASE}/mediaItems/{item['id']}?updateMask=description", token, {
+                    "description": critique_map[fn]
+                })
+                patched += 1
+        print(f"Patched descriptions on {patched} photos in '{albums[0]}'.")
+        return
 
     # 1. Upload raw bytes -> uploadTokens
     new_items = []
     for i, fp in enumerate(files, start=1):
         print(f"[{i}/{len(files)}] Uploading {fp.name}...")
         up_token = upload_bytes(token, fp)
+        desc = critique_map.get(fp.name, fp.stem)
         new_items.append({
-            "description": fp.stem,
+            "description": desc,
             "simpleMediaItem": {"fileName": fp.name, "uploadToken": up_token},
         })
 
