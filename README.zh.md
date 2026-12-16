@@ -1,18 +1,22 @@
-# Filmtag-Skills
+# FrameLog
 
 [English](./README.md) | **繁體中文**
 
-可重用的 AI Agent Skill（`filmtag-batch`），透過本機 `exiftool` 批量為掃描菲林照片寫入與 **[FilmTag](https://github.com/jeffreychuuu/filmtag)** 完全相容的 EXIF、XMP 及 GPS 中繼資料。
+專為**菲林＋數碼相片**打造的全流程 AI Agent Skill（`filmtag-batch`），支援批量 EXIF／XMP／GPS 寫入、無損旋轉、Google Photos 多相簿自動上傳，以及雙軌 10 分制攝影點評。
 
 ## 功能特色
 
-- **100% 相容 FilmTag 中繼資料格式**：完整寫入 `Make`、`Model`、`Artist`、`Software`、`DateTimeOriginal`（含 `OffsetTimeOriginal`）、`ISO`、`LensModel`、`FocalLength`、`FNumber`、`MaxApertureValue`、`ApertureValue`、`ImageDescription`、`Copyright`、`UserComment`、`GPS` 以及 `XMP`（`Label`、`Creator`、`Credit`、`Instructions`、`DateCreated`、`Description`）。
-- **內建器材與菲林目錄（`data.json`）**：直接收錄常用相機、鏡頭、菲林型號、沖掃店（Lab）、沖洗工藝（Process）、增減感（Push/Pull）及掃描機資料。
-- **視覺估算 GPS（路牌最優先）＋相鄰照片自動補完**：嚴格按優先次序定位：（1）放大原圖讀取路牌／步道指示牌／街名／店舖招牌、（2）同場配對數碼相 GPS、（3）可辨識地標與建築、（4）無法辨識的照片自動繼承前後張相鄰 GPS。
-- **數碼相 UTC 時間軸精準對齊**：可配合同場數碼相簿（如 iPhone、Ricoh GR IV）自動配對至分鐘級拍攝時間，並支援修正相機時區偏移。
-- **多焦段／多鏡頭逐張估算**：支援雙焦段傻瓜機（如 `Fuji Cardia Travel mini op` 28mm / 45mm）或可換鏡相機按視角與透視逐張指定鏡頭參數。
-- **數碼相機純寫入 GPS 模式（`--gps-only`）**：支援為沒有內建 GPS 的數碼相機（例如 Ricoh GR IV）補寫 GPS EXIF，同時 100% 保留原有的相機 EXIF（光圈、快門、ISO、拍攝時間等）與原始檔名。
-- **安全且高速的雲端硬碟輸出**：預設輸出至原資料夾內的 `FilmTag/` 子資料夾（保留原檔不動），所有 `exiftool` 批量寫入均先於本機 SSD 暫存區單一程序完成，再一次過複製回 Google Drive / iCloud Drive，大幅縮短寫入時間。
+- **100% 相容 FilmTag 中繼資料格式**：完整寫入 `Make`、`Model`、`Artist`、`Software`、`DateTimeOriginal`（含 `OffsetTimeOriginal`）、`ISO`、`LensModel`、`FocalLength`、`FNumber`、`MaxApertureValue`、`ApertureValue`、`ImageDescription`、`Copyright`、`UserComment`、`GPS` 及 `XMP`。
+- **數碼相機純寫入 GPS 模式（`--gps-only`）**：支援為沒有內建 GPS 的數碼相機（例如 Ricoh GR IV）補寫 GPS EXIF，同時 100% 保留原有相機 EXIF 與原始檔名。
+- **視覺估算 GPS（4 層嚴格優先次序）**：（1）放大原圖讀取路牌／步道指示牌／街名／店舖招牌、（2）同場配對數碼相 GPS、（3）可辨識地標與建築、（4）無法辨識的照片自動繼承前後張相鄰 GPS。
+- **數碼相 UTC 時間軸精準對齊**：配合同場數碼相簿自動配對至分鐘級拍攝時間，並支援修正相機時區偏移。
+- **多焦段／多鏡頭逐張估算**：支援雙焦段傻瓜機（如 `Fuji Cardia` 28mm / 45mm）或可換鏡相機逐張指定鏡頭參數。
+- **無損方向旋轉（`jpegtran`）**：自動偵測打橫掃描的直度相並進行 DCT 無損旋轉（`90` / `180` / `270`），重設 `Orientation=1` 並做旋轉後視覺複檢。
+- **本機 SSD 暫存極速寫入**：預設輸出至 `FilmTag/` 子資料夾（保留原檔），所有 `exiftool` 批量寫入先於本機 SSD 單一程序完成，再複製回雲端硬碟。
+- **Google Photos 多相簿自動上傳**：透過官方 Library API 一次加入多個相簿（支援 `albumIdCache` 追蹤手動改名相簿與去重備援）。
+- **菲林＋數碼通用 10 分制點評（`--patch-descriptions`）**：自動生成結構化點評（含 `Keep / Fix / Cut` 分級、雙軌曝光與後期檢查、器材尾行備註）寫入 Google Photos 說明，並附整組共通盲點總結。
+- **上傳後本機自動清理**：支援 `delete`（預設，確認全部成功後刪除）、`trash`（移至 macOS 垃圾桶）、`subfolder`（只刪 `FilmTag/`）及 `none`。
+- **內建器材與菲林目錄（`data.json`）**：收錄常用相機、鏡頭、菲林型號、沖掃店、沖洗工藝與掃描機資料。
 
 ## 檔案結構
 

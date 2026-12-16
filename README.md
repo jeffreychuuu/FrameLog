@@ -1,18 +1,22 @@
-# Filmtag-Skills
+# FrameLog
 
 **English** | [繁體中文](./README.zh.md)
 
-Reusable AI Agent Skill (`filmtag-batch`) for batch-tagging scanned film rolls with **[FilmTag](https://github.com/jeffreychuuu/filmtag)**-compatible EXIF, XMP, and GPS metadata using local `exiftool`.
+An AI-powered **Film + Digital** photo workflow skill (`filmtag-batch`) for batch EXIF/XMP/GPS tagging, lossless rotation, Google Photos multi-album auto-upload, and dual-track 10-point photography critiques.
 
 ## Features
 
 - **100% FilmTag Metadata Compatibility**: Writes `Make`, `Model`, `Artist`, `Software`, `DateTimeOriginal` (+ `OffsetTimeOriginal`), `ISO`, `LensModel`, `FocalLength`, `FNumber`, `MaxApertureValue`, `ApertureValue`, `ImageDescription`, `Copyright`, `UserComment`, `GPS`, and `XMP` (`Label`, `Creator`, `Credit`, `Instructions`, `DateCreated`, `Description`).
-- **Bundled Gear Catalog (`data.json`)**: Includes your cameras, lenses, film stocks, labs, processes, push/pull options, and scanners.
-- **Visual GPS (Signpost-First Priority) + Adjacent-Frame Fallback**: Resolves GPS in strict priority order: (1) zoomed-in road signs / trail signposts / shop signs, (2) matched digital reference photo GPS, (3) recognizable landmarks, (4) adjacent-frame context fallback.
-- **Digital Photo UTC Timeline Alignment**: Matches film scans against digital reference albums (e.g., iPhone / Ricoh GR IV) to recover minute-accurate shooting timestamps (handling camera timezone offsets).
-- **Multi-Focal Lens Estimation**: Supports per-frame lens assignment for dual-focal point-and-shoots (e.g., `Fuji Cardia Travel mini op` 28mm vs 45mm) or interchangeable-lens cameras.
-- **Digital Camera GPS-Only Mode (`--gps-only`)**: Supports geotagging digital cameras without built-in GPS (e.g. Ricoh GR IV) — writes only GPS EXIF while keeping all original camera EXIF and filenames untouched.
-- **Safe & Fast Cloud-Drive Output**: Outputs to a `FilmTag/` subfolder by default (never mutating originals) and stages all `exiftool` batch writes on local SSD before copying back to Google Drive / iCloud Drive.
+- **Digital Camera GPS-Only Mode (`--gps-only`)**: Geotags digital cameras without built-in GPS (e.g. Ricoh GR IV) — writes only GPS EXIF while keeping 100% of original camera EXIF and filenames untouched.
+- **Visual GPS (4-Tier Strict Priority)**: Resolves GPS in strict order: (1) zoomed-in road signs / trail signposts / shop signs, (2) matched digital reference photo GPS, (3) recognizable landmarks, (4) adjacent-frame context fallback.
+- **Digital Photo UTC Timeline Alignment**: Matches film scans against digital reference albums (e.g. iPhone / Ricoh GR IV) to recover minute-accurate shooting timestamps (handling camera timezone offsets).
+- **Multi-Focal / Multi-Lens Estimation**: Per-frame lens assignment for dual-focal point-and-shoots (e.g. `Fuji Cardia Travel mini op` 28mm vs 45mm) or interchangeable-lens cameras.
+- **Lossless Orientation Rotation (`jpegtran`)**: Automatically detects sideways portrait scans and rotates losslessly (`90` / `180` / `270`) with `Orientation=1` reset and post-rotation visual verification.
+- **Fast Local-SSD Staging**: Outputs to a `FilmTag/` subfolder by default (preserving originals) and stages all `exiftool` batch writes on local SSD before copying back to Google Drive / iCloud Drive.
+- **Google Photos Multi-Album Auto-Upload**: Uploads via official Library API and attaches photos to multiple app-created albums simultaneously (with `albumIdCache` for renamed albums and deduplication fallback).
+- **Universal Film + Digital 10-Point Critique (`--patch-descriptions`)**: Generates strict 10-point Traditional Chinese critiques (`Keep / Fix / Cut`, dual-track film vs digital exposure/post-processing advice, gear footer) into Google Photos descriptions, plus a roll-wide blind-spot diagnosis.
+- **Post-Upload Local Cleanup**: Supports `delete` (default after verified upload), `trash` (macOS Trash), `subfolder` (remove `FilmTag/` only), or `none`.
+- **Bundled Gear Catalog (`data.json`)**: Includes cameras, lenses, film stocks, labs, processes, push/pull options, and scanners.
 
 ## Repository Layout
 
