@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 from PIL import Image, ImageDraw
 
-INDEX_PATTERNS = re.compile(r"(索引圖|index|contact[_\-\s]?sheet|content[_\-\s]?sheet)", re.IGNORECASE)
+INDEX_PATTERNS = re.compile(r"(索引圖|索引图|index|contact[_\-\s]?sheet|content[_\-\s]?sheet)", re.IGNORECASE)
 IMAGE_EXTS = {".jpg", ".jpeg", ".tif", ".tiff", ".png"}
 
 

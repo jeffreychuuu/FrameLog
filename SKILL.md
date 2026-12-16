@@ -23,10 +23,18 @@ Batch-writes FilmTag-compatible **EXIF**, **XMP**, and **GPS** metadata to scann
 
 ## Standard Workflow
 
-### 1. Inspect Roll & Auto-Prefill
-1. List the target `inputDir` and auto-exclude lab index prints (filenames containing `索引圖`, `index`, `contact_sheet`, or `content_sheet`).
-2. Infer obvious defaults from the folder name/path (e.g. `Fiona` → lab `Fiona`, `NORITSU` → scanner `Noritsu HS-1800`, `KD400` → candidate Kodak 400 stocks) and look up exact specs from `data.json`.
-3. Ask the user only for missing required details (camera, film stock, optional digital reference folder, fallback date if unmatched).
+### 1. Pre-Flight Checklist (MANDATORY — Ask & Confirm Before Starting!)
+**NEVER start processing, writing EXIF, rotating, or uploading until all items below are explicitly confirmed by the user.**
+1. List the target `inputDir` (read-only) to count frames and identify lab index prints (filenames containing `索引圖`, `索引图`, `index`, `contact_sheet`, or `content_sheet`) and non-image files (e.g. `Info_HD.txt`) to auto-exclude.
+2. Pre-fill obvious guesses from the folder name/path and `data.json` (e.g. `Fiona` → lab `Fiona`, `NORITSU` → `Noritsu HS-1800`, `PT400` → `Kodak Portra 400`), then **ask the user to confirm every item in one concise checklist before beginning**:
+   - **Camera + Lens** (and whether any lens switches or dual-focal estimation are needed)
+   - **Film Stock, ISO, Process, Push/Pull** (e.g. `Kodak Portra 400`, `ISO 400`, `C-41`, `Normal`)
+   - **Lab & Scanner** (e.g. `Fiona` + `Noritsu HS-1800`)
+   - **Timeline / Date Reference** (whether to match against a digital photo library/manifest, and fallback date/timezone if unmatched)
+   - **Auto Lossless Rotation** (whether to detect sideways portrait frames and rotate losslessly via `jpegtran`)
+   - **Output Mode** (`FilmTag/` subfolder keeping originals vs. `in_place`, and FilmTag filename renaming)
+   - **Google Photos Upload & Albums** (whether to upload automatically, and exact target album name(s))
+3. Wait for the user's explicit confirmation of all items before running any processing scripts.
 
 ### 2. Visual Inspection & Roll Direction
 Run `scripts/make_sheets.py`:
