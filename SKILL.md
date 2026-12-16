@@ -30,9 +30,9 @@ Batch-writes FilmTag-compatible **EXIF**, **XMP**, and **GPS** metadata to scann
    - **Camera + Lens** (and whether any lens switches or dual-focal estimation are needed)
    - **Film Stock, ISO, Process, Push/Pull** (e.g. `Kodak Portra 400`, `ISO 400`, `C-41`, `Normal`)
    - **Lab & Scanner** (e.g. `Fiona` + `Noritsu HS-1800`)
-   - **Timeline / Date Reference** (whether to match against a digital photo library/manifest, and fallback date/timezone if unmatched)
-   - **Auto Lossless Rotation** (whether to detect sideways portrait frames and rotate losslessly via `jpegtran`)
-   - **Output Mode** (`FilmTag/` subfolder keeping originals vs. `in_place`, and FilmTag filename renaming)
+   - **Timeline / Date Reference** (whether to match against a digital photo library/manifest; if any frames cannot be matched or inferred, ask the user for a fallback date before proceeding)
+   - **Auto Lossless Rotation** (**default: yes** — detect sideways portrait frames and rotate losslessly via `jpegtran`)
+   - **Output Mode** (**default: `FilmTag/` subfolder** keeping originals + FilmTag filename renaming, vs. `in_place`)
    - **Google Photos Upload & Albums** (whether to upload automatically, and exact target album name(s))
 3. Wait for the user's explicit confirmation of all items before running any processing scripts.
 
