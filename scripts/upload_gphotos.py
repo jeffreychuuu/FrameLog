@@ -78,8 +78,13 @@ def list_app_albums(token: str) -> dict[str, dict]:
 
 def ensure_albums(token: str, titles: list[str], cache: dict[str, str]) -> dict[str, dict]:
     existing = list_app_albums(token)
+    by_id = {alb["id"]: alb for alb in existing.values()}
     result = {}
     for title in titles:
+        cached_id = cache.get(title)
+        if cached_id and cached_id in by_id:
+            result[title] = by_id[cached_id]
+            continue
         if title in existing:
             result[title] = existing[title]
             cache[title] = existing[title]["id"]
@@ -181,26 +186,41 @@ def main():
     if first_album_id:
         print(f"Added {len(created_ids)} items to album '{albums[0]}' -> {alb_map[albums[0]].get('productUrl', first_album_id)}")
 
-    # 3. Attach to remaining app-created albums (with retry for propagation delay)
+    # 3. Attach to remaining app-created albums
+    # Fast path: batchAddMediaItems works for all app-owned items.
+    # Fallback: if any items were deduplicated against pre-existing non-app items,
+    # Google Photos rejects them in batchAddMediaItems (400), so fall back to batchCreate(albumId).
     if len(albums) > 1 and created_ids:
         for title in albums[1:]:
             alb = alb_map[title]
             alb_id = alb["id"]
+            fast_ok = True
             for start in range(0, len(created_ids), 50):
                 batch_ids = created_ids[start : start + 50]
-                for attempt, delay in enumerate([0, 2, 4, 8], start=1):
-                    if delay:
-                        time.sleep(delay)
-                    try:
-                        api_json("POST", f"{API_BASE}/albums/{alb_id}:batchAddMediaItems", token, {
-                            "mediaItemIds": batch_ids
-                        })
+                try:
+                    api_json("POST", f"{API_BASE}/albums/{alb_id}:batchAddMediaItems", token, {
+                        "mediaItemIds": batch_ids
+                    })
+                except RuntimeError as exc:
+                    if "400" in str(exc):
+                        fast_ok = False
                         break
-                    except RuntimeError as exc:
-                        if "400" in str(exc) and attempt < 4:
-                            continue
-                        raise
-            print(f"Added {len(created_ids)} items to album '{title}' -> {alb.get('productUrl', alb_id)}")
+                    raise
+            if not fast_ok:
+                print(f"  Some items were deduplicated (non-app-owned); adding via batchCreate to '{title}'...")
+                fb_items = []
+                for fp in files:
+                    ut = upload_bytes(token, fp)
+                    fb_items.append({
+                        "description": fp.stem,
+                        "simpleMediaItem": {"fileName": fp.name, "uploadToken": ut},
+                    })
+                for start in range(0, len(fb_items), 50):
+                    api_json("POST", f"{API_BASE}/mediaItems:batchCreate", token, {
+                        "albumId": alb_id,
+                        "newMediaItems": fb_items[start : start + 50],
+                    })
+            print(f"Added {len(files)} items to album '{title}' -> {alb.get('productUrl', alb_id)}")
 
     if albums:
         gp_cfg["albumIdCache"] = cache
