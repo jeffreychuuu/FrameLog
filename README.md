@@ -8,7 +8,7 @@ Reusable AI Agent Skill (`filmtag-batch`) for batch-tagging scanned film rolls w
 
 - **100% FilmTag Metadata Compatibility**: Writes `Make`, `Model`, `Artist`, `Software`, `DateTimeOriginal` (+ `OffsetTimeOriginal`), `ISO`, `LensModel`, `FocalLength`, `FNumber`, `MaxApertureValue`, `ApertureValue`, `ImageDescription`, `Copyright`, `UserComment`, `GPS`, and `XMP` (`Label`, `Creator`, `Credit`, `Instructions`, `DateCreated`, `Description`).
 - **Bundled Gear Catalog (`data.json`)**: Includes your cameras, lenses, film stocks, labs, processes, push/pull options, and scanners.
-- **Visual GPS + Adjacent-Frame Fallback**: Visually estimates shooting locations from landmarks/signs and automatically infers unrecognizable frames from surrounding frames.
+- **Visual GPS (Signpost-First Priority) + Adjacent-Frame Fallback**: Resolves GPS in strict priority order: (1) zoomed-in road signs / trail signposts / shop signs, (2) matched digital reference photo GPS, (3) recognizable landmarks, (4) adjacent-frame context fallback.
 - **Digital Photo UTC Timeline Alignment**: Matches film scans against digital reference albums (e.g., iPhone / Ricoh GR IV) to recover minute-accurate shooting timestamps (handling camera timezone offsets).
 - **Multi-Focal Lens Estimation**: Supports per-frame lens assignment for dual-focal point-and-shoots (e.g., `Fuji Cardia Travel mini op` 28mm vs 45mm) or interchangeable-lens cameras.
 - **Safe & Fast Cloud-Drive Output**: Outputs to a `FilmTag/` subfolder by default (never mutating originals) and stages all `exiftool` batch writes on local SSD before copying back to Google Drive / iCloud Drive.

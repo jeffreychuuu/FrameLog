@@ -60,10 +60,12 @@ python3 scripts/timeline_helper.py --manifest "<manifest.json>" --out-dir "<scra
 - Match film frames to digital shots by scene, clothing, lighting, and landmarks; interpolate timestamps for frames between matched anchors.
 - If a roll or segment cannot be matched or inferred from context, ask the user for a fallback default date before writing.
 
-### 4. Visual GPS Estimation + Signpost-First Rule + Adjacent Fallback
-- **Signposts & shop signs take top priority**: Whenever a frame contains a road sign, trail signpost, street name, bus stop, or shop/restaurant sign, **ALWAYS crop/zoom into the original photo to read the exact text** before looking up `(lat, lng)` coordinates. Never guess a nearby resort/city from generic scenery when a signpost is visible.
-- **Propagate verified signpost GPS**: Adjacent frames in the same sequence without signs inherit the verified signpost coordinates (`confidence: "inferred_from_adjacent"`).
-- For close-ups, indoor shots, or unrecognizable frames, inherit coordinates from adjacent frames in the same sequence.
+### 4. Visual GPS Estimation (Strict Priority Order)
+Always resolve each frame's `(lat, lng)` in the following strict priority order:
+1. **Signposts & text signs (Highest Priority)**: Road signs, trail signposts, street names, bus stops, and shop/restaurant signs. **ALWAYS crop/zoom into the original photo to read the exact text** before looking up coordinates — never guess a nearby resort/city from generic scenery when a signpost is visible.
+2. **Matched digital photo GPS / verified venue**: Exact GPS or verified location from a matched digital reference photo in the same moment.
+3. **Recognizable landmarks & architecture**: Named buildings, cathedrals, ski lifts, waterfalls, or unmistakable landmarks.
+4. **Adjacent-frame context fallback**: For close-ups, indoor shots, or unrecognizable frames, inherit coordinates from the nearest verified frame in the same sequence (`confidence: "inferred_from_adjacent"`).
 
 ### 5. Save Job JSON & Confirm Before Writing
 Populate the job JSON (based on `templates/job.template.json`) with `defaults`, `excludeFiles`, and per-frame `overrides.frames` (date, time, lens, GPS, confidence, reason). Present a concise summary table to the user and wait for confirmation before writing.
