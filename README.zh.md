@@ -100,4 +100,4 @@ Filmtag-Skills/
 | `googlePhotos.tokenPath` | `string` | `"~/.config/filmtag/gphotos_token.json"` | OAuth 授權 Token 暫存路徑。 |
 | `googlePhotos.albumIdCache` | `object` | `{}` | 自動記錄「相簿名稱 → Google Photos Album ID」的快取。 |
 | `overrides.ranges` | `array` | `[]` | 分段覆寫日期或鏡頭的設定（可選）。 |
-| `overrides.frames` | `object` | `{}` | 逐張覆寫設定，以格數為鍵（`"01"`、`"02"`…），包含 `file`、`date`、`time`、`lens`、`gps`。 |
+| `overrides.frames` | `object` | `{}` | 逐張覆寫設定，以格數為鍵（`"01"`、`"02"`…），包含 `file`、`date`、`time`、`lens`、`gps`，以及可選 `rotate`（`90` / `180` / `270` 無損 `jpegtran` 旋轉）。 |

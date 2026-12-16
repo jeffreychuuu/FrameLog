@@ -99,4 +99,4 @@ Filmtag-Skills/
 | `googlePhotos.tokenPath` | `string` | `"~/.config/filmtag/gphotos_token.json"` | Cached OAuth token JSON path. |
 | `googlePhotos.albumIdCache` | `object` | `{}` | Auto-populated map of album title → Google Photos album ID. |
 | `overrides.ranges` | `array` | `[]` | Optional range overrides for date/lens segments. |
-| `overrides.frames` | `object` | `{}` | Per-frame overrides keyed by frame number (`"01"`, `"02"`, …) with `file`, `date`, `time`, `lens`, `gps`. |
+| `overrides.frames` | `object` | `{}` | Per-frame overrides keyed by frame number (`"01"`, `"02"`, …) with `file`, `date`, `time`, `lens`, `gps`, and optional `rotate` (`90` / `180` / `270` lossless `jpegtran` rotation). |

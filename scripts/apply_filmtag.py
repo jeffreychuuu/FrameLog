@@ -137,6 +137,16 @@ def main():
             shutil.copy2(src, staged)
             staged_pairs.append((staged, out_dir / new_name, src))
 
+            rot = fr.get("rotate")
+            jpegtran_bin = shutil.which("jpegtran")
+            if rot in (90, 180, 270) and jpegtran_bin:
+                rot_tmp = tmp_dir / f".rot_{new_name}"
+                subprocess.run(
+                    [jpegtran_bin, "-rotate", str(rot), "-copy", "all", "-outfile", str(rot_tmp), str(staged)],
+                    check=True,
+                )
+                rot_tmp.replace(staged)
+
             lens = fr.get("lens") or d["lens"]
             lens_name = lens["name"]
             focal = str(lens["focal"])
@@ -202,6 +212,12 @@ def main():
                     f"-EXIF:ExposureTime={cam_shutter}",
                     f"-EXIF:ShutterSpeedValue={cam_shutter}",
                 ])
+            if rot in (90, 180, 270):
+                if jpegtran_bin:
+                    file_args.append("-EXIF:Orientation#=1")
+                else:
+                    orient_map = {90: 6, 180: 3, 270: 8}
+                    file_args.append(f"-EXIF:Orientation#={orient_map[rot]}")
 
             gps = fr.get("gps")
             if gps and gps.get("lat") is not None and gps.get("lng") is not None:
