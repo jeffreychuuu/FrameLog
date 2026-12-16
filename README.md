@@ -2,11 +2,11 @@
 
 **English** | [繁體中文](./README.zh.md)
 
-An AI-powered **Film + Digital** photo workflow skill (`filmtag-batch`) for batch EXIF/XMP/GPS tagging, lossless rotation, Google Photos multi-album auto-upload, and dual-track 10-point photography critiques.
+An AI-powered **Film + Digital** photo workflow skill (`framelog`) for batch EXIF/XMP/GPS tagging (inheriting the metadata format of **[FilmTag](https://github.com/jeffreychuuu/filmtag)**), lossless rotation, Google Photos multi-album auto-upload, and dual-track 10-point photography critiques.
 
 ## Features
 
-- **100% FilmTag Metadata Compatibility**: Writes `Make`, `Model`, `Artist`, `Software`, `DateTimeOriginal` (+ `OffsetTimeOriginal`), `ISO`, `LensModel`, `FocalLength`, `FNumber`, `MaxApertureValue`, `ApertureValue`, `ImageDescription`, `Copyright`, `UserComment`, `GPS`, and `XMP` (`Label`, `Creator`, `Credit`, `Instructions`, `DateCreated`, `Description`).
+- **100% [FilmTag](https://github.com/jeffreychuuu/filmtag) Metadata Compatibility**: Inherits FilmTag's exact EXIF/XMP schema (`Make`, `Model`, `Artist`, `Software`, `DateTimeOriginal` + `OffsetTimeOriginal`, `ISO`, `LensModel`, `FocalLength`, `FNumber`, `MaxApertureValue`, `ApertureValue`, `ImageDescription`, `Copyright`, `UserComment`, `GPS`, and `XMP`).
 - **Digital Camera GPS-Only Mode (`--gps-only`)**: Geotags digital cameras without built-in GPS (e.g. Ricoh GR IV) — writes only GPS EXIF while keeping 100% of original camera EXIF and filenames untouched.
 - **Visual GPS (4-Tier Strict Priority)**: Resolves GPS in strict order: (1) zoomed-in road signs / trail signposts / shop signs, (2) matched digital reference photo GPS, (3) recognizable landmarks, (4) adjacent-frame context fallback.
 - **Digital Photo UTC Timeline Alignment**: Matches film scans against digital reference albums (e.g. iPhone / Ricoh GR IV) to recover minute-accurate shooting timestamps (handling camera timezone offsets).

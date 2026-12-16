@@ -1,9 +1,9 @@
 ---
-name: filmtag-batch
-description: Batch-tag scanned film rolls with FilmTag-compatible EXIF, XMP, and GPS metadata using local exiftool. Supports visual GPS estimation (with adjacent-frame fallback), multi-focal lens estimation, digital-photo UTC timeline matching, and fast local-SSD staging before copying to cloud drives. Use when the user asks to tag, write EXIF/XMP/GPS, or rename a folder of film scans following FilmTag rules.
+name: framelog
+description: Batch-tag scanned film rolls and digital photos with FilmTag-compatible EXIF, XMP, and GPS metadata using local exiftool. Supports visual GPS estimation (signpost-first + adjacent-frame fallback), multi-focal lens estimation, digital-photo UTC timeline matching, lossless jpegtran rotation, Google Photos multi-album auto-upload, and dual-track 10-point critiques. Use when the user asks to tag, geotag (--gps-only), rotate, upload, or critique a folder of film scans or digital photos.
 ---
 
-# FilmTag Batch Skill
+# FrameLog Skill
 
 Batch-writes FilmTag-compatible **EXIF**, **XMP**, and **GPS** metadata to scanned film JPEGs using local `exiftool`, matching the exact metadata format of [FilmTag](https://github.com/jeffreychuuu/filmtag).
 

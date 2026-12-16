@@ -2,11 +2,11 @@
 
 [English](./README.md) | **繁體中文**
 
-專為**菲林＋數碼相片**打造的全流程 AI Agent Skill（`filmtag-batch`），支援批量 EXIF／XMP／GPS 寫入、無損旋轉、Google Photos 多相簿自動上傳，以及雙軌 10 分制攝影點評。
+專為**菲林＋數碼相片**打造的全流程 AI Agent Skill（`framelog`），繼承 **[FilmTag](https://github.com/jeffreychuuu/filmtag)** 的中繼資料格式，支援批量 EXIF／XMP／GPS 寫入、無損旋轉、Google Photos 多相簿自動上傳，以及雙軌 10 分制攝影點評。
 
 ## 功能特色
 
-- **100% 相容 FilmTag 中繼資料格式**：完整寫入 `Make`、`Model`、`Artist`、`Software`、`DateTimeOriginal`（含 `OffsetTimeOriginal`）、`ISO`、`LensModel`、`FocalLength`、`FNumber`、`MaxApertureValue`、`ApertureValue`、`ImageDescription`、`Copyright`、`UserComment`、`GPS` 及 `XMP`。
+- **100% 相容 [FilmTag](https://github.com/jeffreychuuu/filmtag) 中繼資料格式**：完整繼承並寫入 FilmTag 規格的 `Make`、`Model`、`Artist`、`Software`、`DateTimeOriginal`（含 `OffsetTimeOriginal`）、`ISO`、`LensModel`、`FocalLength`、`FNumber`、`MaxApertureValue`、`ApertureValue`、`ImageDescription`、`Copyright`、`UserComment`、`GPS` 及 `XMP`。
 - **數碼相機純寫入 GPS 模式（`--gps-only`）**：支援為沒有內建 GPS 的數碼相機（例如 Ricoh GR IV）補寫 GPS EXIF，同時 100% 保留原有相機 EXIF 與原始檔名。
 - **視覺估算 GPS（4 層嚴格優先次序）**：（1）放大原圖讀取路牌／步道指示牌／街名／店舖招牌、（2）同場配對數碼相 GPS、（3）可辨識地標與建築、（4）無法辨識的照片自動繼承前後張相鄰 GPS。
 - **數碼相 UTC 時間軸精準對齊**：配合同場數碼相簿自動配對至分鐘級拍攝時間，並支援修正相機時區偏移。
