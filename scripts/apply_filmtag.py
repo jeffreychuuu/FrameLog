@@ -64,6 +64,7 @@ def resolve_output_dir(cfg: dict) -> tuple[Path, bool]:
 def main():
     ap = argparse.ArgumentParser(description="Write FilmTag EXIF/XMP/GPS metadata using local SSD staging.")
     ap.add_argument("--job", required=True, help="Path to filmtag job JSON")
+    ap.add_argument("--gps-only", action="store_true", help="Only write GPS coordinates (preserving original digital camera EXIF)")
     ap.add_argument("--dry-run", action="store_true", help="Print planned filenames and metadata without writing")
     args = ap.parse_args()
 
@@ -74,7 +75,8 @@ def main():
 
     input_dir = Path(cfg["inputDir"])
     out_dir, is_in_place = resolve_output_dir(cfg)
-    rename_files = (cfg.get("output") or {}).get("renameFiles", True)
+    gps_only = args.gps_only or (cfg.get("output") or {}).get("gpsOnly", False)
+    rename_files = False if gps_only else (cfg.get("output") or {}).get("renameFiles", True)
     numbering = (cfg.get("output") or {}).get("numbering", "chronological")
 
     artist = d["artist"]
@@ -177,41 +179,44 @@ def main():
                 uc += f" | Shutter: {cam_shutter}"
             uc += f" | Scanner: {scanner}"
 
-            file_args = [
-                "-overwrite_original",
-                "-charset", "utf8",
-                f"-EXIF:Make={cam_make}",
-                f"-EXIF:Model={cam_model}",
-                f"-EXIF:Artist={artist}",
-                f"-EXIF:Software={software}",
-                f"-EXIF:ModifyDate={exif_dt}",
-                f"-EXIF:DateTimeOriginal={exif_dt}",
-                f"-EXIF:CreateDate={exif_dt}",
-                f"-EXIF:OffsetTime={tz}",
-                f"-EXIF:OffsetTimeOriginal={tz}",
-                f"-EXIF:OffsetTimeDigitized={tz}",
-                f"-EXIF:ISO={film_iso}",
-                f"-EXIF:LensModel={lens_name}",
-                f"-EXIF:FocalLength={focal}",
-                f"-EXIF:FNumber={aperture}",
-                f"-EXIF:MaxApertureValue={aperture}",
-                f"-EXIF:ApertureValue={aperture}",
-                f"-EXIF:ImageDescription={img_desc}",
-                f"-EXIF:Copyright={copyright_str}",
-                f"-EXIF:UserComment={uc}",
-                f"-XMP-xmp:Label={xmp_label}",
-                f"-XMP-dc:Creator={artist}",
-                f"-XMP-photoshop:Credit={credit_str}",
-                f"-XMP-photoshop:Instructions={process} ({pushpull})",
-                f"-XMP-xmp:CreateDate={xmp_dt}",
-                f"-XMP-photoshop:DateCreated={xmp_dt}",
-                f"-XMP-dc:Description={img_desc}",
-            ]
-            if cam_shutter:
-                file_args.extend([
-                    f"-EXIF:ExposureTime={cam_shutter}",
-                    f"-EXIF:ShutterSpeedValue={cam_shutter}",
-                ])
+            if gps_only:
+                file_args = ["-overwrite_original", "-charset", "utf8"]
+            else:
+                file_args = [
+                    "-overwrite_original",
+                    "-charset", "utf8",
+                    f"-EXIF:Make={cam_make}",
+                    f"-EXIF:Model={cam_model}",
+                    f"-EXIF:Artist={artist}",
+                    f"-EXIF:Software={software}",
+                    f"-EXIF:ModifyDate={exif_dt}",
+                    f"-EXIF:DateTimeOriginal={exif_dt}",
+                    f"-EXIF:CreateDate={exif_dt}",
+                    f"-EXIF:OffsetTime={tz}",
+                    f"-EXIF:OffsetTimeOriginal={tz}",
+                    f"-EXIF:OffsetTimeDigitized={tz}",
+                    f"-EXIF:ISO={film_iso}",
+                    f"-EXIF:LensModel={lens_name}",
+                    f"-EXIF:FocalLength={focal}",
+                    f"-EXIF:FNumber={aperture}",
+                    f"-EXIF:MaxApertureValue={aperture}",
+                    f"-EXIF:ApertureValue={aperture}",
+                    f"-EXIF:ImageDescription={img_desc}",
+                    f"-EXIF:Copyright={copyright_str}",
+                    f"-EXIF:UserComment={uc}",
+                    f"-XMP-xmp:Label={xmp_label}",
+                    f"-XMP-dc:Creator={artist}",
+                    f"-XMP-photoshop:Credit={credit_str}",
+                    f"-XMP-photoshop:Instructions={process} ({pushpull})",
+                    f"-XMP-xmp:CreateDate={xmp_dt}",
+                    f"-XMP-photoshop:DateCreated={xmp_dt}",
+                    f"-XMP-dc:Description={img_desc}",
+                ]
+                if cam_shutter:
+                    file_args.extend([
+                        f"-EXIF:ExposureTime={cam_shutter}",
+                        f"-EXIF:ShutterSpeedValue={cam_shutter}",
+                    ])
             if rot in (90, 180, 270):
                 if jpegtran_bin:
                     file_args.append("-EXIF:Orientation#=1")

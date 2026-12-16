@@ -78,4 +78,8 @@ python3 scripts/apply_filmtag.py --job "<path/to/job.json>"
 - **Default safety**: Outputs to `<inputDir>/FilmTag/` subfolder, leaving original scans untouched (only overwrites in place if `output.mode` is explicitly `"in_place"`).
 - **Filename format** (matches FilmTag `date.js`): `<FilmPascalCase>_<YYYYMMDDHHMM>_<NN>.jpg`, numbered chronologically (`01`..`NN`) by default.
 - **Performance**: Always stages copies and runs a single `exiftool -@ argfile` batch on local SSD before copying finished files to cloud storage (Google Drive / iCloud Drive), avoiding FUSE per-file rewrite slowdowns.
-- **Verification**: Automatically verifies sample outputs with `exiftool` and reports `Make`, `Model`, `LensModel`, `FocalLength`, `FNumber`, `ISO`, `DateTimeOriginal`, `OffsetTimeOriginal`, `GPSPosition`, and `Software`.
+### 7. Digital Camera GPS-Only Mode (`--gps-only` / `output.gpsOnly: true`)
+For digital cameras without built-in GPS (e.g. **Ricoh GR IV**, Leica M digital):
+- Run `apply_filmtag.py --job <job.json> --gps-only` (or set `output.gpsOnly: true`).
+- **Preserves 100% of original digital EXIF** (`Make`, `Model`, `LensModel`, `ExposureTime`, `FNumber`, `ISO`, `DateTimeOriginal`, `Software`) and original filenames.
+- Writes **only** `EXIF:GPSLatitude/Ref` and `EXIF:GPSLongitude/Ref` using the same 4-tier GPS priority order (signposts zoomed in → matched phone photo GPS via UTC timestamp → landmarks → adjacent-frame fallback).

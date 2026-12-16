@@ -11,6 +11,7 @@ Reusable AI Agent Skill (`filmtag-batch`) for batch-tagging scanned film rolls w
 - **Visual GPS (Signpost-First Priority) + Adjacent-Frame Fallback**: Resolves GPS in strict priority order: (1) zoomed-in road signs / trail signposts / shop signs, (2) matched digital reference photo GPS, (3) recognizable landmarks, (4) adjacent-frame context fallback.
 - **Digital Photo UTC Timeline Alignment**: Matches film scans against digital reference albums (e.g., iPhone / Ricoh GR IV) to recover minute-accurate shooting timestamps (handling camera timezone offsets).
 - **Multi-Focal Lens Estimation**: Supports per-frame lens assignment for dual-focal point-and-shoots (e.g., `Fuji Cardia Travel mini op` 28mm vs 45mm) or interchangeable-lens cameras.
+- **Digital Camera GPS-Only Mode (`--gps-only`)**: Supports geotagging digital cameras without built-in GPS (e.g. Ricoh GR IV) — writes only GPS EXIF while keeping all original camera EXIF and filenames untouched.
 - **Safe & Fast Cloud-Drive Output**: Outputs to a `FilmTag/` subfolder by default (never mutating originals) and stages all `exiftool` batch writes on local SSD before copying back to Google Drive / iCloud Drive.
 
 ## Repository Layout
