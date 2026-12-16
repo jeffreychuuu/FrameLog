@@ -129,6 +129,8 @@ def build_critique_map(cfg: dict) -> dict[str, str]:
     import re
     d = cfg.get("defaults") or {}
     film_name = (d.get("film") or {}).get("name", "")
+    cam_model = (d.get("camera") or {}).get("model", "")
+    default_lens = (d.get("lens") or {}).get("name", "")
     prefix = "".join(w.capitalize() for w in re.split(r"[^a-zA-Z0-9]+", film_name) if w)
     out_cfg = cfg.get("output") or {}
     rename_files = out_cfg.get("renameFiles", True)
@@ -143,6 +145,10 @@ def build_critique_map(cfg: dict) -> dict[str, str]:
         crit = (fr.get("critique") or "").strip()
         if not crit:
             continue
+        lens_name = (fr.get("lens") or {}).get("name") or default_lens
+        gear_line = " · ".join(p for p in (cam_model, lens_name, film_name) if p)
+        if gear_line and "📷" not in crit:
+            crit = f"{crit}\n\n📷 {gear_line}"
         ext = Path(fr["file"]).suffix.lower().lstrip(".")
         if rename_files:
             num = seq if numbering == "chronological" else int(k)
