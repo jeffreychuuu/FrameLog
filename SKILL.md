@@ -82,24 +82,27 @@ python3 scripts/apply_filmtag.py --job "<path/to/job.json>"
 For digital cameras without built-in GPS (e.g. **Ricoh GR IV**, Leica M digital):
 - Run `apply_filmtag.py --job <job.json> --gps-only` (or set `output.gpsOnly: true`).
 - **Preserves 100% of original digital EXIF** (`Make`, `Model`, `LensModel`, `ExposureTime`, `FNumber`, `ISO`, `DateTimeOriginal`, `Software`) and original filenames.
-### 8. Per-Photo 10-Point Critique (Google Photos Description)
-- Before uploading to Google Photos, generate an honest, structured **10-point Traditional Chinese critique** (≤ 990 chars) for each frame and store it in `overrides.frames["NN"].critique`:
+### 8. Per-Photo 10-Point Critique (Google Photos Description) & Roll-Wide Diagnosis
+- Before uploading to Google Photos, generate an honest, structured **10-point Traditional Chinese critique** (≤ 990 chars, strict scoring: typical good shots `5.5–7.2/10`, standout `7.8+/10`) for each frame and store it in `overrides.frames["NN"].critique` using these **5 modules**:
   ```text
-  《作品標題》X.X/10
+  《作品標題》X.X/10｜[精選保留 Keep / 後期可救 Fix / 試片淘汰 Cut]
 
-  攝影技巧與構圖：
-  ...
+  技術執行與菲林特性：
+  （對焦、安全快門、測光／閃燈、菲林色溫與寬容度表現）
 
-  曝光與色彩：
-  ...
+  構圖與視覺減法：
+  （視角、前後景層次、邊緣雜物／背景穿幫檢查、無效留白）
 
-  題材與氣氛：
-  ...
+  光影與氣氛：
+  （高光暗部、色調與決定性瞬間／情緒張力）
 
   改善建議：〈問題短題〉
-  問題指正：...
-  改善方法：...
+  • 現有底片後期補救：（Lightroom 裁切／拉水平／白平衡／黑位調整）
+  • 下次現場重拍修正：（企位、等待時機、快門／曝光補償具體動作）
 
-  評分：X.X/10
+  評分：X.X/10（技術 X.X｜構圖 X.X｜光影 X.X｜氣氛 X.X）
+
+  📷 <Camera> · <Lens> · <Film>
   ```
+- **Batch Roll-Wide Diagnosis**: After inspecting the full roll, also present a concise **「整組共通盲點總結」** in chat (systemic habits across frames, e.g., horizon tilt, low-light shutter blur, excessive dead white sky, edge distractions).
 - Keep local JPEG `EXIF:ImageDescription` in standard FilmTag format; `upload_gphotos.py` automatically writes `critique` into Google Photos `description` on upload (or backfills existing app-owned photos with `--patch-descriptions`).
