@@ -35,7 +35,8 @@ Batch-writes FilmTag-compatible **EXIF**, **XMP**, and **GPS** metadata to scann
    - **Auto Lossless Rotation** (**default: yes** — detect sideways portrait frames and rotate losslessly via `jpegtran`)
    - **Output Mode** (**default: `FrameLog/` subfolder** keeping originals + FilmTag filename renaming, vs. `in_place`)
    - **Content Sheet / Index Print** (whether to generate a FilmTag-compatible `content_sheet.jpg` 索引樣片 for the roll, and separately whether to upload that index sheet to Google Photos — **both default: no**)
-   - **Google Photos Upload, Albums & 10-Point Critique** (whether to upload automatically, exact target album name(s), whether to write the 10-point dual-track critique into Google Photos descriptions — **default: yes**, and post-upload local cleanup: **default `delete`** after verified upload, or `none` / `subfolder` / `trash`)
+   - **AI 10-Point Critique** (whether to write the 10-point dual-track critique into Google Photos descriptions and include the roll-wide blind-spot summary — **default: no**)
+   - **Google Photos Upload & Albums** (whether to upload automatically, exact target album name(s), and post-upload local cleanup: **default `delete`** after verified upload, or `none` / `subfolder` / `trash`)
 3. Wait for the user's explicit confirmation of all items before running any processing scripts.
 
 ### 2. Visual Inspection & Roll Direction
@@ -94,6 +95,7 @@ For digital cameras without built-in GPS (e.g. **Ricoh GR IV**, Leica M digital)
 - Run `apply_filmtag.py --job <job.json> --gps-only` (or set `output.gpsOnly: true`).
 - **Preserves 100% of original digital EXIF** (`Make`, `Model`, `LensModel`, `ExposureTime`, `FNumber`, `ISO`, `DateTimeOriginal`, `Software`) and original filenames.
 ### 8. Universal Film + Digital 10-Point Critique (Google Photos Description) & Roll-Wide Diagnosis
+**Optional — only run when the user opted in during the Pre-Flight Checklist (default: no).** If not opted in, skip critiques and the roll-wide diagnosis entirely; do not write `critique` into job frames or Google Photos descriptions.
 - Before uploading to Google Photos (works for both **Film** and **Digital** photos, including `--gps-only` digital batches), generate an honest, strict **10-point Traditional Chinese critique** (≤ 990 chars; typical good shots `5.5–7.2/10`, standout `7.8+/10`) and store it in `overrides.frames["NN"].critique`:
   ```text
   《作品標題》X.X/10｜媒介：[菲林／數碼]｜分級：[精選保留／後期可救／試片淘汰]

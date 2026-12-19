@@ -2,7 +2,7 @@
 
 [English](./README.md) | **繁體中文**
 
-專為**菲林＋數碼相片**打造的全流程 AI Agent Skill（`framelog`），繼承 **[FilmTag](https://github.com/jeffreychuuu/filmtag)** 的中繼資料格式，支援批量 EXIF／XMP／GPS 寫入、無損旋轉、Google Photos 多相簿自動上傳，以及雙軌 10 分制攝影點評。
+專為**菲林＋數碼相片**打造的全流程 AI Agent Skill（`framelog`），繼承 **[FilmTag](https://github.com/jeffreychuuu/filmtag)** 的中繼資料格式，支援批量 EXIF／XMP／GPS 寫入、無損旋轉、Google Photos 多相簿自動上傳，以及可選的雙軌 10 分制攝影點評（預設關閉）。
 
 ## 功能特色
 
@@ -15,7 +15,7 @@
 - **本機 SSD 暫存極速寫入**：預設輸出至 `FrameLog/` 子資料夾（保留原檔），所有 `exiftool` 批量寫入先於本機 SSD 單一程序完成，再複製回雲端硬碟。
 - **FilmTag 相容索引樣片（Content Sheet，可選，預設關閉）**：依照 FilmTag `generateContentSheet()` 規格生成 `content_sheet.jpg`（6774×4492 畫布、自動網格、`#NN` 標籤、直度相順時針轉 90°、底部菲林／相機／鏡頭／沖曬店／日期 footer）。開始前 Pre-Flight Checklist 會分別詢問「要唔要生成」同「要唔要上傳到 Google Photos」，兩者預設都係 `false`（`output.generateContentSheet`、`googlePhotos.uploadIndexSheet`）。
 - **Google Photos 多相簿自動上傳**：透過官方 Library API 一次加入多個相簿（支援 `albumIdCache` 追蹤手動改名相簿與去重備援）。
-- **菲林＋數碼通用 10 分制點評（`--patch-descriptions`）**：自動生成結構化點評（含 `Keep / Fix / Cut` 分級、雙軌曝光與後期檢查、器材尾行備註）寫入 Google Photos 說明，並附整組共通盲點總結。
+- **菲林＋數碼通用 10 分制點評（可選，預設關閉；`--patch-descriptions`）**：啟用時生成結構化點評（含 `Keep / Fix / Cut` 分級、雙軌曝光與後期檢查、器材尾行備註）寫入 Google Photos 說明，並附整組共通盲點總結。Pre-Flight Checklist 會詢問，預設 `false`。
 - **上傳後本機自動清理**：支援 `delete`（預設，確認全部成功後刪除）、`trash`（移至 macOS 垃圾桶）、`subfolder`（只刪 `FilmTag/`）及 `none`。
 - **內建器材與菲林目錄（`data.json`）**：收錄常用相機、鏡頭、菲林型號、沖掃店、沖洗工藝與掃描機資料。
 
