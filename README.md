@@ -13,7 +13,7 @@ An AI-powered **Film + Digital** photo workflow skill (`framelog`) for batch EXI
 - **Multi-Focal / Multi-Lens Estimation**: Per-frame lens assignment for dual-focal point-and-shoots (e.g. `Fuji Cardia Travel mini op` 28mm vs 45mm) or interchangeable-lens cameras.
 - **Lossless Orientation Rotation (`jpegtran`)**: Automatically detects sideways portrait scans and rotates losslessly (`90` / `180` / `270`) with `Orientation=1` reset and post-rotation visual verification.
 - **Fast Local-SSD Staging**: Outputs to a `FrameLog/` subfolder by default (preserving originals) and stages all `exiftool` batch writes on local SSD before copying back to Google Drive / iCloud Drive.
-- **FilmTag-Compatible Content Sheet / Index Print (Optional, default off)**: Generates `content_sheet.jpg` mirroring FilmTag's `generateContentSheet()` (6774×4492 canvas, grid layout, `#NN` labels, portrait rotation, film/camera/lens/lab/date footer). Asked during the Pre-Flight Checklist, default `false`.
+- **FilmTag-Compatible Content Sheet / Index Print (Optional, default off)**: Generates `content_sheet.jpg` mirroring FilmTag's `generateContentSheet()` (6774×4492 canvas, grid layout, `#NN` labels, portrait rotation, film/camera/lens/lab/date footer). Asked during the Pre-Flight Checklist — generation and Google Photos upload are both default `false` (`output.generateContentSheet`, `googlePhotos.uploadIndexSheet`).
 - **Google Photos Multi-Album Auto-Upload**: Uploads via official Library API and attaches photos to multiple app-created albums simultaneously (with `albumIdCache` for renamed albums and deduplication fallback).
 - **Universal Film + Digital 10-Point Critique (`--patch-descriptions`)**: Generates strict 10-point Traditional Chinese critiques (`Keep / Fix / Cut`, dual-track film vs digital exposure/post-processing advice, gear footer) into Google Photos descriptions, plus a roll-wide blind-spot diagnosis.
 - **Post-Upload Local Cleanup**: Supports `delete` (default after verified upload), `trash` (macOS Trash), `subfolder` (remove `FilmTag/` only), or `none`.
@@ -108,7 +108,8 @@ Filmtag-Skills/
 | `gps.defaultLocation` | `object \| null` | `null` | Fallback `{lat, lng, place}` if no frame can be geolocated. |
 | `googlePhotos.enabled` | `boolean` | `false` | Enable Google Photos upload step. |
 | `googlePhotos.albums` | `string[]` | `[]` | One or more app-created Google Photos album titles to attach uploaded photos to. |
-| `googlePhotos.cleanupAfterUpload` | `string` | `"delete"` | Post-upload local cleanup: `"delete"` (default — permanently delete roll folder after verified upload), `"none"` (keep all), `"subfolder"` (remove `FilmTag/` only), or `"trash"` (move roll folder to macOS Trash). |
+| `googlePhotos.cleanupAfterUpload` | `string` | `"delete"` | Post-upload local cleanup: `"delete"` (default — permanently delete roll folder after verified upload), `"none"` (keep all), `"subfolder"` (remove `FrameLog/` only), or `"trash"` (move roll folder to macOS Trash). |
+| `googlePhotos.uploadIndexSheet` | `boolean` | `false` | Whether to upload the generated Content Sheet / index sheet to Google Photos. Default `false` — index sheets are excluded from upload unless the user opts in. |
 | `googlePhotos.clientSecretPath` | `string` | `"~/.config/filmtag/client_secret.json"` | Google Cloud OAuth 2.0 client secret JSON path. |
 | `googlePhotos.tokenPath` | `string` | `"~/.config/filmtag/gphotos_token.json"` | Cached OAuth token JSON path. |
 | `googlePhotos.albumIdCache` | `object` | `{}` | Auto-populated map of album title → Google Photos album ID. |

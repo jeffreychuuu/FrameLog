@@ -53,6 +53,7 @@
     "enabled": false,
     "albums": [],
     "cleanupAfterUpload": "delete",
+    "uploadIndexSheet": false,
     "clientSecretPath": "~/.config/filmtag/client_secret.json",
     "tokenPath": "~/.config/filmtag/gphotos_token.json",
     "albumIdCache": {}

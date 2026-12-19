@@ -34,7 +34,7 @@ Batch-writes FilmTag-compatible **EXIF**, **XMP**, and **GPS** metadata to scann
    - **Timeline / Date Reference** (whether to match against a digital photo library/manifest; if any frames cannot be matched or inferred, ask the user for a fallback date before proceeding)
    - **Auto Lossless Rotation** (**default: yes** — detect sideways portrait frames and rotate losslessly via `jpegtran`)
    - **Output Mode** (**default: `FrameLog/` subfolder** keeping originals + FilmTag filename renaming, vs. `in_place`)
-   - **Content Sheet / Index Print** (whether to generate a FilmTag-compatible `content_sheet.jpg` 索引樣片 for the roll — **default: no**)
+   - **Content Sheet / Index Print** (whether to generate a FilmTag-compatible `content_sheet.jpg` 索引樣片 for the roll, and separately whether to upload that index sheet to Google Photos — **both default: no**)
    - **Google Photos Upload, Albums & 10-Point Critique** (whether to upload automatically, exact target album name(s), whether to write the 10-point dual-track critique into Google Photos descriptions — **default: yes**, and post-upload local cleanup: **default `delete`** after verified upload, or `none` / `subfolder` / `trash`)
 3. Wait for the user's explicit confirmation of all items before running any processing scripts.
 
@@ -86,7 +86,8 @@ Only run when the user opted in during the Pre-Flight Checklist:
 python3 scripts/make_index_sheet.py --job "<path/to/job.json>"
 ```
 - Outputs `<outputDir>/content_sheet.jpg` following FilmTag's `generateContentSheet()`: 6774×4492 `#ebebeb` canvas, up to 40 frames, `calculateGrid()` layout, white cells with `#NN` labels, portrait frames rotated 90° clockwise, and footer with film (ISO), camera + resolved per-frame lenses, lab, and date range.
-- If uploaded, `upload_gphotos.py` attaches it with a dedicated Content Sheet description instead of a critique.
+- **Not uploaded by default (`googlePhotos.uploadIndexSheet: false`)** — `upload_gphotos.py` automatically excludes index-sheet files from Google Photos upload. Only set `uploadIndexSheet: true` when the user explicitly opts in; it is then attached with a dedicated Content Sheet description instead of a critique.
+- Note: if the index sheet is kept local only and post-upload cleanup is `delete`/`subfolder`, the roll folder (including `content_sheet.jpg`) is removed; confirm `none`/`trash` cleanup or copy the index sheet out first when the user wants to keep it.
 
 ### 7. Digital Camera GPS-Only Mode (`--gps-only` / `output.gpsOnly: true`)
 For digital cameras without built-in GPS (e.g. **Ricoh GR IV**, Leica M digital):

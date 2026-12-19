@@ -191,7 +191,13 @@ def main():
     if not upload_dir.exists():
         raise SystemExit(f"Output directory not found: {upload_dir}")
 
-    files = sorted(p for p in upload_dir.iterdir() if p.is_file() and p.suffix.lower() in IMAGE_EXTS)
+    include_index = bool(gp_cfg.get("uploadIndexSheet", False))
+    files = sorted(
+        p for p in upload_dir.iterdir()
+        if p.is_file()
+        and p.suffix.lower() in IMAGE_EXTS
+        and (include_index or not is_index_file(p.name))
+    )
     if not files:
         raise SystemExit(f"No image files found in {upload_dir}")
 

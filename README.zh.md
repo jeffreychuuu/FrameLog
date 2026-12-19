@@ -13,7 +13,7 @@
 - **多焦段／多鏡頭逐張估算**：支援雙焦段傻瓜機（如 `Fuji Cardia` 28mm / 45mm）或可換鏡相機逐張指定鏡頭參數。
 - **無損方向旋轉（`jpegtran`）**：自動偵測打橫掃描的直度相並進行 DCT 無損旋轉（`90` / `180` / `270`），重設 `Orientation=1` 並做旋轉後視覺複檢。
 - **本機 SSD 暫存極速寫入**：預設輸出至 `FrameLog/` 子資料夾（保留原檔），所有 `exiftool` 批量寫入先於本機 SSD 單一程序完成，再複製回雲端硬碟。
-- **FilmTag 相容索引樣片（Content Sheet，可選，預設關閉）**：依照 FilmTag `generateContentSheet()` 規格生成 `content_sheet.jpg`（6774×4492 畫布、自動網格、`#NN` 標籤、直度相順時針轉 90°、底部菲林／相機／鏡頭／沖曬店／日期 footer）。開始前 Pre-Flight Checklist 會詢問，預設 `false`。
+- **FilmTag 相容索引樣片（Content Sheet，可選，預設關閉）**：依照 FilmTag `generateContentSheet()` 規格生成 `content_sheet.jpg`（6774×4492 畫布、自動網格、`#NN` 標籤、直度相順時針轉 90°、底部菲林／相機／鏡頭／沖曬店／日期 footer）。開始前 Pre-Flight Checklist 會分別詢問「要唔要生成」同「要唔要上傳到 Google Photos」，兩者預設都係 `false`（`output.generateContentSheet`、`googlePhotos.uploadIndexSheet`）。
 - **Google Photos 多相簿自動上傳**：透過官方 Library API 一次加入多個相簿（支援 `albumIdCache` 追蹤手動改名相簿與去重備援）。
 - **菲林＋數碼通用 10 分制點評（`--patch-descriptions`）**：自動生成結構化點評（含 `Keep / Fix / Cut` 分級、雙軌曝光與後期檢查、器材尾行備註）寫入 Google Photos 說明，並附整組共通盲點總結。
 - **上傳後本機自動清理**：支援 `delete`（預設，確認全部成功後刪除）、`trash`（移至 macOS 垃圾桶）、`subfolder`（只刪 `FilmTag/`）及 `none`。
@@ -109,7 +109,8 @@ Filmtag-Skills/
 | `gps.defaultLocation` | `object \| null` | `null` | 整卷皆無法辨識時的預設 `{lat, lng, place}`。 |
 | `googlePhotos.enabled` | `boolean` | `false` | 是否啟用 Google Photos 自動上傳步驟。 |
 | `googlePhotos.albums` | `string[]` | `[]` | 要同時加入的一個或多個 Google Photos 相簿名稱（由本 App 建立）。 |
-| `googlePhotos.cleanupAfterUpload` | `string` | `"delete"` | 上傳完成並確認全部成功後的本機清理方式：`"delete"`（預設，永久刪除整個菲林資料夾）、`"none"`（全部保留）、`"subfolder"`（只刪 `FilmTag/` 子資料夾）、`"trash"`（整個菲林資料夾移至 macOS 垃圾桶）。 |
+| `googlePhotos.cleanupAfterUpload` | `string` | `"delete"` | 上傳完成並確認全部成功後的本機清理方式：`"delete"`（預設，永久刪除整個菲林資料夾）、`"none"`（全部保留）、`"subfolder"`（只刪 `FrameLog/` 子資料夾）、`"trash"`（整個菲林資料夾移至 macOS 垃圾桶）。 |
+| `googlePhotos.uploadIndexSheet` | `boolean` | `false` | 是否將生成的索引樣片上傳至 Google Photos。預設 `false` — 除非用家明確選擇，上傳時會自動排除索引樣片。 |
 | `googlePhotos.clientSecretPath` | `string` | `"~/.config/filmtag/client_secret.json"` | Google Cloud OAuth 2.0 `client_secret.json` 路徑。 |
 | `googlePhotos.tokenPath` | `string` | `"~/.config/filmtag/gphotos_token.json"` | OAuth 授權 Token 暫存路徑。 |
 | `googlePhotos.albumIdCache` | `object` | `{}` | 自動記錄「相簿名稱 → Google Photos Album ID」的快取。 |
