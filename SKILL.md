@@ -88,7 +88,7 @@ python3 scripts/make_index_sheet.py --job "<path/to/job.json>"
 ```
 - Outputs `<outputDir>/content_sheet.jpg` following FilmTag's `generateContentSheet()`: 6774×4492 `#ebebeb` canvas, up to 40 frames, `calculateGrid()` layout, white cells with `#NN` labels, portrait frames rotated 90° clockwise, and footer with film (ISO), camera + resolved per-frame lenses, lab, and date range.
 - **Not uploaded by default (`googlePhotos.uploadIndexSheet: false`)** — `upload_gphotos.py` automatically excludes index-sheet files from Google Photos upload. Only set `uploadIndexSheet: true` when the user explicitly opts in; it is then attached with a dedicated Content Sheet description instead of a critique.
-- Note: if the index sheet is kept local only and post-upload cleanup is `delete`/`subfolder`, the roll folder (including `content_sheet.jpg`) is removed; confirm `none`/`trash` cleanup or copy the index sheet out first when the user wants to keep it.
+- **Never delete the index sheet**: whenever `content_sheet.jpg` is generated, copy it to `~/Desktop/` (e.g. `~/Desktop/<Film>_<YYYYMMDD>_content_sheet.jpg`) before any post-upload cleanup, so `delete`/`subfolder` cleanup never loses it. Keep the Desktop copy permanently unless the user asks otherwise.
 
 ### 7. Digital Camera GPS-Only Mode (`--gps-only` / `output.gpsOnly: true`)
 For digital cameras without built-in GPS (e.g. **Ricoh GR IV**, Leica M digital):
