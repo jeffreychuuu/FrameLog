@@ -67,6 +67,17 @@
       "lenses": [
         { "name": "Carl Zeiss Planar 80mm f/2.8 C T*", "focal": "80", "aperture": "2.8" }
       ]
+    },
+    {
+      "make": "Rollei",
+      "model": "Rolleiflex T",
+      "shutter": null,
+      "format": "both",
+      "formats": ["120", "135"],
+      "accessories": ["Rolleikin"],
+      "lenses": [
+        { "name": "Carl Zeiss Tessar 75mm f/3.5", "focal": "75", "aperture": "3.5" }
+      ]
     }
   ],
   "films": [
