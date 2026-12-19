@@ -13,6 +13,7 @@
 - **多焦段／多鏡頭逐張估算**：支援雙焦段傻瓜機（如 `Fuji Cardia` 28mm / 45mm）或可換鏡相機逐張指定鏡頭參數。
 - **無損方向旋轉（`jpegtran`）**：自動偵測打橫掃描的直度相並進行 DCT 無損旋轉（`90` / `180` / `270`），重設 `Orientation=1` 並做旋轉後視覺複檢。
 - **本機 SSD 暫存極速寫入**：預設輸出至 `FrameLog/` 子資料夾（保留原檔），所有 `exiftool` 批量寫入先於本機 SSD 單一程序完成，再複製回雲端硬碟。
+- **FilmTag 相容索引樣片（Content Sheet，可選，預設關閉）**：依照 FilmTag `generateContentSheet()` 規格生成 `content_sheet.jpg`（6774×4492 畫布、自動網格、`#NN` 標籤、直度相順時針轉 90°、底部菲林／相機／鏡頭／沖曬店／日期 footer）。開始前 Pre-Flight Checklist 會詢問，預設 `false`。
 - **Google Photos 多相簿自動上傳**：透過官方 Library API 一次加入多個相簿（支援 `albumIdCache` 追蹤手動改名相簿與去重備援）。
 - **菲林＋數碼通用 10 分制點評（`--patch-descriptions`）**：自動生成結構化點評（含 `Keep / Fix / Cut` 分級、雙軌曝光與後期檢查、器材尾行備註）寫入 Google Photos 說明，並附整組共通盲點總結。
 - **上傳後本機自動清理**：支援 `delete`（預設，確認全部成功後刪除）、`trash`（移至 macOS 垃圾桶）、`subfolder`（只刪 `FilmTag/`）及 `none`。
@@ -30,8 +31,10 @@ Filmtag-Skills/
 │   └── job.template.json      # 可重用單卷設定檔模板
 └── scripts/
     ├── make_sheets.py         # 生成帶編號縮圖聯絡表（自動排除索引圖）
+    ├── make_index_sheet.py    # 生成 FilmTag 相容索引樣片（可選，預設關閉）
     ├── timeline_helper.py     # 讀取與對齊數碼相 UTC 時間軸
-    └── apply_filmtag.py       # 本機 SSD 暫存極速批量寫入 EXIF/XMP/GPS 並驗證
+    ├── apply_filmtag.py       # 本機 SSD 暫存極速批量寫入 EXIF/XMP/GPS 並驗證
+    └── upload_gphotos.py      # Google Photos 多相簿上傳
 ```
 
 ## 環境需求
@@ -47,11 +50,15 @@ Filmtag-Skills/
    python3 scripts/make_sheets.py --input-dir "/path/to/roll" --out-dir "/tmp/filmtag_preview"
    ```
 2. 參考 `templates/job.template.json` 填寫單卷設定檔（或交由 AI Agent 透過本 Skill 自動填入日期、鏡頭與 GPS）。
-3. 批量寫入 EXIF、XMP 與 GPS 並輸出至 `<inputDir>/FilmTag/`：
+3. 批量寫入 EXIF、XMP 與 GPS 並輸出至 `<inputDir>/FrameLog/`：
    ```bash
    python3 scripts/apply_filmtag.py --job "/path/to/job.json"
    ```
-4. *（可選）* 自動上傳已寫入標籤的照片至 Google Photos 並加入多個相簿：
+4. *（可選，只在 `output.generateContentSheet` 啟用時）* 生成 FilmTag 相容索引樣片（Content Sheet）：
+   ```bash
+   python3 scripts/make_index_sheet.py --job "/path/to/job.json"
+   ```
+5. *（可選）* 自動上傳已寫入標籤的照片至 Google Photos 並加入多個相簿：
    ```bash
    python3 scripts/upload_gphotos.py --job "/path/to/job.json"
    ```
@@ -75,11 +82,12 @@ Filmtag-Skills/
 | `inputDir` | `string` | — | **必填。** 掃描菲林照片所在的資料夾路徑。 |
 | `excludeFiles` | `string[]` | `[]` | 額外略過的檔案名稱（沖掃店索引圖會自動排除）。 |
 | `output.mode` | `string` | `"subfolder"` | `"subfolder"`（輸出至子資料夾，保留原檔）或 `"in_place"`（原地覆寫）。 |
-| `output.outputSubfolder` | `string` | `"FilmTag"` | `mode` 為 `"subfolder"` 時的子資料夾名稱。 |
+| `output.outputSubfolder` | `string` | `"FrameLog"` | `mode` 為 `"subfolder"` 時的子資料夾名稱。 |
 | `output.outputDir` | `string \| null` | `null` | 自訂輸出資料夾絕對路徑（可選）。 |
 | `output.renameFiles` | `boolean` | `true` | 是否依 `<FilmPascalCase>_<YYYYMMDDHHMM>_<NN>.jpg` 格式重新命名。 |
 | `output.numbering` | `string` | `"chronological"` | `"chronological"`（依實際拍攝時間排序編號）或 `"frame"`（依原掃描編號）。 |
-| `output.generateContentSheet` | `boolean` | `false` | 是否額外輸出聯絡表圖片。 |
+| `output.generateContentSheet` | `boolean` | `false` | 是否在寫入標籤後生成 FilmTag 相容索引樣片（`content_sheet.jpg`）。Pre-Flight Checklist 會詢問，預設 `false`。 |
+| `output.contentSheetResolution` | `[width, height]` | `[6774, 4492]` | 可選索引樣片畫布解析度（預設讀 `data.json` 的 `contentSheetResolution`）。 |
 | `defaults.artist` | `string` | `"Jeffrey Chu"` | 攝影師名稱（寫入 `Artist` / `dc:creator`）。 |
 | `defaults.camera` | `object` | `{make, model, shutter}` | 相機型號；只要 `model` 符合 `data.json`，會自動補齊 `make` 與 `shutter`。 |
 | `defaults.lens` | `object` | `{name, focal, aperture}` | 整卷預設鏡頭；留空時會自動由 `data.json` 帶入。 |

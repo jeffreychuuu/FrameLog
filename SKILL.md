@@ -12,6 +12,7 @@ Batch-writes FilmTag-compatible **EXIF**, **XMP**, and **GPS** metadata to scann
 - `data.json` — Gear & film catalog (`artists`, `cameras`, `lenses`, `films`, `labs`, `processes`, `pushpulls`, `scanners`). Always look up camera `make`, `model`, `shutter`, lens `name`/`focal`/`aperture`, and film `iso` from this file.
 - `templates/job.template.json` — Reusable per-roll job config schema.
 - `scripts/make_sheets.py` — Builds labeled contact sheets of a film roll (automatically excluding lab index prints).
+- `scripts/make_index_sheet.py` — Generates a FilmTag-compatible **Content Sheet / 索引樣片** JPEG (optional, default off), mirroring FilmTag's `generateContentSheet()`.
 - `scripts/timeline_helper.py` — Extracts and aligns digital reference photos to UTC (supports camera timezone offset correction) and builds windowed reference contact sheets.
 - `scripts/apply_filmtag.py` — Stages files on local SSD (`tempfile.mkdtemp`), writes all EXIF/XMP/GPS in a single `exiftool -@` batch invocation, copies tagged & renamed files to the output folder (default: `<inputDir>/FilmTag/`), and verifies sample outputs.
 - `scripts/upload_gphotos.py` — Uploads tagged photos to Google Photos via official Library API (`photoslibrary.appendonly` + `photoslibrary.edit.appcreateddata`) and attaches them to multiple app-created albums.
@@ -33,6 +34,7 @@ Batch-writes FilmTag-compatible **EXIF**, **XMP**, and **GPS** metadata to scann
    - **Timeline / Date Reference** (whether to match against a digital photo library/manifest; if any frames cannot be matched or inferred, ask the user for a fallback date before proceeding)
    - **Auto Lossless Rotation** (**default: yes** — detect sideways portrait frames and rotate losslessly via `jpegtran`)
    - **Output Mode** (**default: `FrameLog/` subfolder** keeping originals + FilmTag filename renaming, vs. `in_place`)
+   - **Content Sheet / Index Print** (whether to generate a FilmTag-compatible `content_sheet.jpg` 索引樣片 for the roll — **default: no**)
    - **Google Photos Upload, Albums & 10-Point Critique** (whether to upload automatically, exact target album name(s), whether to write the 10-point dual-track critique into Google Photos descriptions — **default: yes**, and post-upload local cleanup: **default `delete`** after verified upload, or `none` / `subfolder` / `trash`)
 3. Wait for the user's explicit confirmation of all items before running any processing scripts.
 
@@ -78,6 +80,14 @@ python3 scripts/apply_filmtag.py --job "<path/to/job.json>"
 - **Default safety**: Outputs to `<inputDir>/FilmTag/` subfolder, leaving original scans untouched (only overwrites in place if `output.mode` is explicitly `"in_place"`).
 - **Filename format** (matches FilmTag `date.js`): `<FilmPascalCase>_<YYYYMMDDHHMM>_<NN>.jpg`, numbered chronologically (`01`..`NN`) by default.
 - **Performance**: Always stages copies and runs a single `exiftool -@ argfile` batch on local SSD before copying finished files to cloud storage (Google Drive / iCloud Drive), avoiding FUSE per-file rewrite slowdowns.
+### 6b. Optional Content Sheet / Index Print (`output.generateContentSheet`, default: false)
+Only run when the user opted in during the Pre-Flight Checklist:
+```bash
+python3 scripts/make_index_sheet.py --job "<path/to/job.json>"
+```
+- Outputs `<outputDir>/content_sheet.jpg` following FilmTag's `generateContentSheet()`: 6774×4492 `#ebebeb` canvas, up to 40 frames, `calculateGrid()` layout, white cells with `#NN` labels, portrait frames rotated 90° clockwise, and footer with film (ISO), camera + resolved per-frame lenses, lab, and date range.
+- If uploaded, `upload_gphotos.py` attaches it with a dedicated Content Sheet description instead of a critique.
+
 ### 7. Digital Camera GPS-Only Mode (`--gps-only` / `output.gpsOnly: true`)
 For digital cameras without built-in GPS (e.g. **Ricoh GR IV**, Leica M digital):
 - Run `apply_filmtag.py --job <job.json> --gps-only` (or set `output.gpsOnly: true`).

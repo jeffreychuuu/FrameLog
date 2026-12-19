@@ -13,6 +13,7 @@ An AI-powered **Film + Digital** photo workflow skill (`framelog`) for batch EXI
 - **Multi-Focal / Multi-Lens Estimation**: Per-frame lens assignment for dual-focal point-and-shoots (e.g. `Fuji Cardia Travel mini op` 28mm vs 45mm) or interchangeable-lens cameras.
 - **Lossless Orientation Rotation (`jpegtran`)**: Automatically detects sideways portrait scans and rotates losslessly (`90` / `180` / `270`) with `Orientation=1` reset and post-rotation visual verification.
 - **Fast Local-SSD Staging**: Outputs to a `FrameLog/` subfolder by default (preserving originals) and stages all `exiftool` batch writes on local SSD before copying back to Google Drive / iCloud Drive.
+- **FilmTag-Compatible Content Sheet / Index Print (Optional, default off)**: Generates `content_sheet.jpg` mirroring FilmTag's `generateContentSheet()` (6774×4492 canvas, grid layout, `#NN` labels, portrait rotation, film/camera/lens/lab/date footer). Asked during the Pre-Flight Checklist, default `false`.
 - **Google Photos Multi-Album Auto-Upload**: Uploads via official Library API and attaches photos to multiple app-created albums simultaneously (with `albumIdCache` for renamed albums and deduplication fallback).
 - **Universal Film + Digital 10-Point Critique (`--patch-descriptions`)**: Generates strict 10-point Traditional Chinese critiques (`Keep / Fix / Cut`, dual-track film vs digital exposure/post-processing advice, gear footer) into Google Photos descriptions, plus a roll-wide blind-spot diagnosis.
 - **Post-Upload Local Cleanup**: Supports `delete` (default after verified upload), `trash` (macOS Trash), `subfolder` (remove `FilmTag/` only), or `none`.
@@ -29,8 +30,10 @@ Filmtag-Skills/
 │   └── job.template.json      # Reusable per-roll job config template
 └── scripts/
     ├── make_sheets.py         # Generate labeled contact sheets (excludes index prints)
+    ├── make_index_sheet.py    # Generate FilmTag-compatible Content Sheet (optional, default off)
     ├── timeline_helper.py     # Inspect & align digital photo timelines (UTC)
-    └── apply_filmtag.py       # Fast local-SSD batch EXIF/XMP/GPS writer & verifier
+    ├── apply_filmtag.py       # Fast local-SSD batch EXIF/XMP/GPS writer & verifier
+    └── upload_gphotos.py      # Multi-album Google Photos uploader
 ```
 
 ## Requirements
@@ -46,11 +49,15 @@ Filmtag-Skills/
    python3 scripts/make_sheets.py --input-dir "/path/to/roll" --out-dir "/tmp/filmtag_preview"
    ```
 2. Fill in a job JSON based on `templates/job.template.json` (or let your AI agent populate it automatically).
-3. Batch-write EXIF, XMP, and GPS to `<inputDir>/FilmTag/`:
+3. Batch-write EXIF, XMP, and GPS to `<inputDir>/FrameLog/`:
    ```bash
    python3 scripts/apply_filmtag.py --job "/path/to/job.json"
    ```
-4. *(Optional)* Upload tagged photos to Google Photos and attach them to multiple albums:
+4. *(Optional, only if `output.generateContentSheet` is enabled)* Generate a FilmTag-compatible Content Sheet / 索引樣片:
+   ```bash
+   python3 scripts/make_index_sheet.py --job "/path/to/job.json"
+   ```
+5. *(Optional)* Upload tagged photos to Google Photos and attach them to multiple albums:
    ```bash
    python3 scripts/upload_gphotos.py --job "/path/to/job.json"
    ```
@@ -74,11 +81,12 @@ Filmtag-Skills/
 | `inputDir` | `string` | — | **Required.** Folder containing scanned film JPEGs. |
 | `excludeFiles` | `string[]` | `[]` | Extra filenames to skip (lab index prints are auto-excluded). |
 | `output.mode` | `string` | `"subfolder"` | `"subfolder"` (writes to `outputSubfolder`, keeps originals) or `"in_place"`. |
-| `output.outputSubfolder` | `string` | `"FilmTag"` | Subfolder name under `inputDir` when `mode` is `"subfolder"`. |
+| `output.outputSubfolder` | `string` | `"FrameLog"` | Subfolder name under `inputDir` when `mode` is `"subfolder"`. |
 | `output.outputDir` | `string \| null` | `null` | Optional custom absolute output folder path. |
 | `output.renameFiles` | `boolean` | `true` | Rename outputs to `<FilmPascalCase>_<YYYYMMDDHHMM>_<NN>.jpg`. |
 | `output.numbering` | `string` | `"chronological"` | `"chronological"` (order by shoot time) or `"frame"` (keep scan number). |
-| `output.generateContentSheet` | `boolean` | `false` | Whether to generate a contact sheet image. |
+| `output.generateContentSheet` | `boolean` | `false` | Whether to generate a FilmTag-compatible Content Sheet / 索引樣片 (`content_sheet.jpg`) after tagging. Asked in the Pre-Flight Checklist, default `false`. |
+| `output.contentSheetResolution` | `[width, height]` | `[6774, 4492]` | Optional Content Sheet canvas resolution (defaults to `contentSheetResolution` in `data.json`). |
 | `defaults.artist` | `string` | `"Jeffrey Chu"` | Photographer name (`Artist` / `dc:creator`). |
 | `defaults.camera` | `object` | `{make, model, shutter}` | Camera body; `make`/`shutter` auto-hydrate from `data.json` if `model` matches. |
 | `defaults.lens` | `object` | `{name, focal, aperture}` | Default roll lens; auto-hydrates from `data.json` if omitted. |

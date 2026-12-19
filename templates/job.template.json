@@ -9,7 +9,8 @@
     "outputDir": null,
     "renameFiles": true,
     "numbering": "chronological",
-    "generateContentSheet": false
+    "generateContentSheet": false,
+    "contentSheetResolution": [6774, 4492]
   },
   "defaults": {
     "artist": "Jeffrey Chu",

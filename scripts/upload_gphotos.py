@@ -4,6 +4,7 @@
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import time
@@ -18,6 +19,20 @@ SCOPES = [
 ]
 API_BASE = "https://photoslibrary.googleapis.com/v1"
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".tif", ".tiff"}
+INDEX_PATTERNS = re.compile(r"(索引圖|索引图|index[_\-\s]?sheet|contact[_\-\s]?sheet|content[_\-\s]?sheet|FrameLog_index)", re.IGNORECASE)
+
+
+def is_index_file(filename: str) -> bool:
+    return bool(INDEX_PATTERNS.search(filename))
+
+
+def index_description(cfg: dict) -> str:
+    d = cfg.get("defaults") or {}
+    film = (d.get("film") or {}).get("name", "")
+    cam = (d.get("camera") or {}).get("model", "")
+    lens = (d.get("lens") or {}).get("name", "")
+    parts = [p for p in (film, cam, lens) if p]
+    return " · ".join(parts) + ("\n\n菲林索引樣片 (Content Sheet)" if parts else "菲林索引樣片 (Content Sheet)")
 
 
 def get_credentials(client_secret_path: Path, token_path: Path):
@@ -224,7 +239,12 @@ def main():
     for i, fp in enumerate(files, start=1):
         print(f"[{i}/{len(files)}] Uploading {fp.name}...")
         up_token = upload_bytes(token, fp)
-        desc = critique_map.get(fp.name, fp.stem)
+        if fp.name in critique_map:
+            desc = critique_map[fp.name]
+        elif is_index_file(fp.name):
+            desc = index_description(cfg)
+        else:
+            desc = fp.stem
         new_items.append({
             "description": desc,
             "simpleMediaItem": {"fileName": fp.name, "uploadToken": up_token},
